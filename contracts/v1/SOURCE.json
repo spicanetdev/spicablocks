@@ -1,0 +1,16 @@
+{
+  "repository": "spicanetdev/spicaseo",
+  "path": "backend/contracts/spica_blocks/v1",
+  "commit": "5359b0abfe68a6306fac54e8773874b1afecebd3",
+  "format_version": 1,
+  "format_revision": "1.3",
+  "note": "Extracted unchanged (SB01). These six files are the single source contract; every package is generated from them.",
+  "sha256": {
+    "SpicaBlocks.tsx": "968513e6c9d3fc638a3b1f1032cb72a0dd3e7da86be78571baba4efc4af2793b",
+    "blocks.schema.json": "d487661f52b68190c979c9ddddc3d9ec95a5cb4f304ca480497e1e14c5d4df24",
+    "parity-cases.json": "3bf285fb06571948f6ce246d43d28e9d0557a27315206f376a57ed1bf4c6b9cb",
+    "spica-blocks.css": "e5b1f627a73bdf91371f276bcc8b184ecc353657e7cc589ed79950892e8441d7",
+    "spica_blocks.py": "b6df437fd7e81c1f3aba898147a2b4016c9b5cbd37f473b34aa2dbafa8853071",
+    "test_spica_blocks_kit.py": "4e1728757e4aebe5eeb04f75e973c8cf270bc64fae8ce25563db6cf47c7ac8e6"
+  }
+}

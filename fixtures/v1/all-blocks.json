@@ -1,0 +1,443 @@
+{
+  "format_version": 1,
+  "format_revision": "1.3",
+  "blocks": [
+    {
+      "id": "fx-rich-text",
+      "type": "rich_text",
+      "version": 1,
+      "data": {
+        "html": "<p>The beach club opened on <strong>1 November</strong>.</p>"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-heading",
+      "type": "heading",
+      "version": 1,
+      "data": {
+        "text": "What happened",
+        "level": 2
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-unordered-list",
+      "type": "unordered_list",
+      "version": 1,
+      "data": {
+        "items": [
+          "Open daily",
+          "Card payments only"
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-ordered-list",
+      "type": "ordered_list",
+      "version": 1,
+      "data": {
+        "items": [
+          "Book online",
+          "Collect the ticket"
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-table",
+      "type": "table",
+      "version": 1,
+      "data": {
+        "caption": "Ferry times",
+        "header": [
+          "From",
+          "To"
+        ],
+        "rows": [
+          [
+            "Sanur",
+            "Nusa Penida"
+          ]
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-quote",
+      "type": "quote",
+      "version": 1,
+      "data": {
+        "text": "We will reopen in spring.",
+        "cite": "The owner, to the Bali Sun"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-callout",
+      "type": "callout",
+      "version": 1,
+      "data": {
+        "tone": "tip",
+        "title": "Go early",
+        "body": "Queues are shorter before 9 am."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-faq",
+      "type": "faq",
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "question": "Is it open?",
+            "answer": "Yes, daily."
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-image",
+      "type": "image",
+      "version": 1,
+      "data": {
+        "src": "https://example.org/picture.jpg",
+        "alt": "The beach at dawn"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-divider",
+      "type": "divider",
+      "version": 1,
+      "data": {},
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-code",
+      "type": "code",
+      "version": 1,
+      "data": {
+        "code": "python -m venv .venv\n. .venv/bin/activate\npip install requests",
+        "language": "bash",
+        "filename": "install.sh",
+        "caption": "Create a virtual environment and install the client."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-source-list",
+      "type": "source_list",
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "url": "https://example.org/story",
+            "title": "The story"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-place-card",
+      "type": "place_card",
+      "version": 1,
+      "data": {
+        "ref": "example-place",
+        "title": "Example place card",
+        "url": "https://example.org/place_card",
+        "note": "The new location."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-venue-card",
+      "type": "venue_card",
+      "version": 1,
+      "data": {
+        "ref": "example-venue",
+        "title": "Example venue card",
+        "url": "https://example.org/venue_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-location-card",
+      "type": "location_card",
+      "version": 1,
+      "data": {
+        "ref": "example-area",
+        "title": "Example location card",
+        "url": "https://example.org/location_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-step-by-step",
+      "type": "step_by_step",
+      "version": 1,
+      "data": {
+        "title": "How to get there",
+        "items": [
+          {
+            "title": "Take the ferry",
+            "text": "From Sanur."
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-pros-cons",
+      "type": "pros_cons",
+      "version": 1,
+      "data": {
+        "pros": [
+          "Quiet"
+        ],
+        "cons": [
+          "Far from the centre"
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-fact-box",
+      "type": "fact_box",
+      "version": 1,
+      "data": {
+        "title": "At a glance",
+        "items": [
+          {
+            "label": "Where",
+            "value": "Sanur"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-practical-information",
+      "type": "practical_information",
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "label": "Getting there",
+            "value": "Taxi from the airport."
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-article-summary",
+      "type": "article_summary",
+      "version": 1,
+      "data": {
+        "items": [
+          "The Batujimbar location closed."
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-timeline",
+      "type": "timeline",
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "date": "2019",
+            "title": "Opened in Batujimbar"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-chart",
+      "type": "chart",
+      "version": 1,
+      "data": {
+        "title": "Share of households with broadband",
+        "kind": "column",
+        "unit": "%",
+        "categories": [
+          "2022",
+          "2023",
+          "2024"
+        ],
+        "series": [
+          {
+            "name": "Urban",
+            "values": [
+              71,
+              74,
+              78
+            ]
+          },
+          {
+            "name": "Rural",
+            "values": [
+              48,
+              52,
+              55.5
+            ]
+          }
+        ],
+        "x_label": "Year",
+        "source_url": "https://example.org/broadband-report",
+        "source_title": "Broadband report",
+        "as_of": "March 2025"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-diagram",
+      "type": "diagram",
+      "version": 1,
+      "data": {
+        "title": "How a client reaches a site through a VPN",
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Your device",
+            "note": "Encrypts the traffic"
+          },
+          {
+            "id": "server",
+            "label": "VPN server",
+            "note": "Decrypts and forwards it"
+          },
+          {
+            "id": "site",
+            "label": "Website"
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "server",
+            "label": "encrypted"
+          },
+          {
+            "from": "server",
+            "to": "site"
+          }
+        ],
+        "caption": "The site sees the address of the server, not the device."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-embed",
+      "type": "embed",
+      "version": 1,
+      "data": {
+        "provider": "youtube",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "title": "Never Gonna Give You Up",
+        "aspect": "16:9",
+        "caption": "The official video of the song."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-map",
+      "type": "map",
+      "version": 1,
+      "data": {
+        "lat": -8.6573,
+        "lng": 115.2166,
+        "label": "Sanur Beach",
+        "zoom": 15,
+        "address": "Jl. Danau Tamblingan, Sanur, Bali",
+        "provider": "osm",
+        "source_kind": "site_record",
+        "caption": "The beach the text starts from."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    }
+  ]
+}

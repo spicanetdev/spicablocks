@@ -1,0 +1,1021 @@
+{
+  "name": "spica-blocks",
+  "version": 1,
+  "revision": "1.3",
+  "description": "Spica Blocks v1: the content block format shared by SpicaCMS, SpicaSEO and every connected site. A block is {id, type, version, data, settings} (SpicaCMS ContentBlock). 'data' follows the schema of its type below. x-origin says who fills a field: ai_generated (the writer, from the sources), derived (code: lookups, media, sources). x-format: html (sanitized markup), code (verbatim plain text, newlines and indentation kept, always escaped on render), entity-ref (an id the site's lookup returned, see x-lookup), dataset-ref (a data set of the site's own, see x-lookup; reserved, nothing fills it yet), image-id (a media id from POST /media), uri. x-aliases and x-fallback map an enum value that is not listed (after lower-casing) instead of refusing it. x-opt-in: the type is used only when a site lists it in x-block-types. revision: additive changes within version 1 (1.1 added code, 1.2 added chart and diagram, 1.3 added embed and map). minimum and maximum bound a number; a 'uri' is http(s) (the embed url is https only, checked against the provider registry).",
+  "envelope": {
+    "type": "object",
+    "required": ["type", "data"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "x-origin": "derived"
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "x-origin": "ai_generated"
+      },
+      "version": { "type": "integer", "enum": [1], "x-origin": "derived" },
+      "data": { "type": "object", "x-origin": "ai_generated" },
+      "settings": {
+        "type": "object",
+        "x-origin": "derived",
+        "properties": {
+          "width": { "type": "string", "enum": ["content", "wide", "full"] },
+          "style": { "type": "string", "maxLength": 40 }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "rich_text": {
+      "group": "core",
+      "description": "Paragraphs of running text: <p>, <strong>, <em>, <a href>, <br>, and short <ul>/<ol> lists inside the text. No headings, no Markdown.",
+      "data": {
+        "type": "object",
+        "required": ["html"],
+        "properties": {
+          "html": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "x-format": "html",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "html": "<p>The beach club opened on <strong>1 November</strong>.</p>"
+      }
+    },
+    "heading": {
+      "group": "core",
+      "description": "A section heading (level 2) or sub-heading (level 3 or 4). Plain text.",
+      "data": {
+        "type": "object",
+        "required": ["text", "level"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "level": {
+            "type": "integer",
+            "enum": [2, 3, 4],
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": { "text": "What happened", "level": 2 }
+    },
+    "unordered_list": {
+      "group": "core",
+      "description": "A bulleted list of short plain-text points (no order).",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          }
+        }
+      },
+      "example": { "items": ["Open daily", "Card payments only"] }
+    },
+    "ordered_list": {
+      "group": "core",
+      "description": "A numbered list of plain-text points where the order matters (ranking, sequence).",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          }
+        }
+      },
+      "example": { "items": ["Book online", "Collect the ticket"] }
+    },
+    "table": {
+      "group": "core",
+      "description": "A data table: a header row and rows of plain-text cells with the same number of cells. Only for data the sources state.",
+      "data": {
+        "type": "object",
+        "required": ["rows"],
+        "properties": {
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "header": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "maxLength": 200 }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "items": { "type": "string", "maxLength": 1000 }
+            }
+          }
+        }
+      },
+      "example": {
+        "caption": "Ferry times",
+        "header": ["From", "To"],
+        "rows": [["Sanur", "Nusa Penida"]]
+      }
+    },
+    "quote": {
+      "group": "core",
+      "description": "A verbatim quotation from one of the sources, with who said it (cite). Never paraphrased, never invented.",
+      "data": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-origin": "ai_generated"
+          },
+          "cite": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "text": "We will reopen in spring.",
+        "cite": "The owner, to the Bali Sun"
+      }
+    },
+    "callout": {
+      "group": "core",
+      "description": "A highlighted box: tone 'tip' (practical advice), 'warning' (a risk or caveat), 'note' (context) or 'info'. Plain text.",
+      "data": {
+        "type": "object",
+        "required": ["tone", "body"],
+        "properties": {
+          "tone": {
+            "type": "string",
+            "enum": ["info", "tip", "warning", "note"],
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "tone": "tip",
+        "title": "Go early",
+        "body": "Queues are shorter before 9 am."
+      }
+    },
+    "faq": {
+      "group": "core",
+      "description": "Questions readers ask, each with a short plain-text answer the sources support.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["question", "answer"],
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 3000
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "items": [{ "question": "Is it open?", "answer": "Yes, daily." }]
+      }
+    },
+    "image": {
+      "group": "core",
+      "description": "A picture from the site's media library (media_id) or a public address (src), with alternative text.",
+      "data": {
+        "type": "object",
+        "required": ["alt"],
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "maxLength": 64,
+            "x-format": "image-id",
+            "x-origin": "derived"
+          },
+          "src": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "x-origin": "derived"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "credit": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "src": "https://example.org/picture.jpg",
+        "alt": "The beach at dawn"
+      }
+    },
+    "divider": {
+      "group": "core",
+      "description": "A thematic break between two parts of a long text.",
+      "data": { "type": "object", "properties": {} },
+      "example": {}
+    },
+    "code": {
+      "group": "core",
+      "x-opt-in": true,
+      "description": "A code sample shown verbatim in a monospace box: a shell command, a config file or a short program. 'code' is plain text with its newlines and indentation (no HTML, no Markdown fences). Minimal and runnable-looking; placeholders such as <your-api-key> or environment variables instead of real secrets, tokens or passwords.",
+      "data": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "x-format": "code",
+            "x-origin": "ai_generated"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "text",
+              "bash",
+              "powershell",
+              "python",
+              "javascript",
+              "typescript",
+              "jsx",
+              "tsx",
+              "json",
+              "yaml",
+              "toml",
+              "ini",
+              "xml",
+              "html",
+              "css",
+              "scss",
+              "sql",
+              "graphql",
+              "go",
+              "rust",
+              "java",
+              "kotlin",
+              "swift",
+              "c",
+              "cpp",
+              "csharp",
+              "php",
+              "ruby",
+              "dockerfile",
+              "nginx",
+              "diff",
+              "markdown"
+            ],
+            "default": "text",
+            "x-fallback": "text",
+            "x-aliases": {
+              "sh": "bash",
+              "shell": "bash",
+              "zsh": "bash",
+              "console": "bash",
+              "shell-session": "bash",
+              "ps1": "powershell",
+              "py": "python",
+              "python3": "python",
+              "js": "javascript",
+              "node": "javascript",
+              "mjs": "javascript",
+              "ts": "typescript",
+              "yml": "yaml",
+              "htm": "html",
+              "postgresql": "sql",
+              "postgres": "sql",
+              "mysql": "sql",
+              "golang": "go",
+              "rs": "rust",
+              "kt": "kotlin",
+              "c++": "cpp",
+              "cs": "csharp",
+              "c#": "csharp",
+              "rb": "ruby",
+              "docker": "dockerfile",
+              "patch": "diff",
+              "md": "markdown",
+              "plain": "text",
+              "plaintext": "text",
+              "txt": "text",
+              "none": "text"
+            },
+            "x-origin": "ai_generated"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "language": "bash",
+        "filename": "install.sh",
+        "code": "python -m venv .venv\n. .venv/bin/activate\npip install requests",
+        "caption": "Create a virtual environment and install the client."
+      }
+    },
+    "source_list": {
+      "group": "core",
+      "description": "The pages the text is based on. Filled by SpicaSEO from the fetched sources, never by the writer.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "x-origin": "derived",
+            "items": {
+              "type": "object",
+              "required": ["url"],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "x-format": "uri"
+                },
+                "title": { "type": "string", "maxLength": 300 },
+                "publisher": { "type": "string", "maxLength": 200 }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "items": [{ "url": "https://example.org/story", "title": "The story" }]
+      }
+    },
+    "place_card": {
+      "group": "pack",
+      "description": "A card for a place (venue, restaurant, beach, attraction) the site already lists. ref is an id from the site's place lookup; the text must be about that place.",
+      "data": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "place",
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": { "ref": "example-place", "note": "The new location." }
+    },
+    "venue_card": {
+      "group": "pack",
+      "description": "A card for a venue (event location) the site already lists. ref is an id from the site's venue lookup.",
+      "data": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "venue",
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": { "ref": "example-venue" }
+    },
+    "location_card": {
+      "group": "pack",
+      "description": "A card for an area, town or district the site already lists. ref is an id from the site's location lookup.",
+      "data": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "location",
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": { "ref": "example-area" }
+    },
+    "step_by_step": {
+      "group": "pack",
+      "description": "Instructions a reader follows in order: each step has a short title and a plain-text explanation.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["title"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "text": { "type": "string", "maxLength": 2000 }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "How to get there",
+        "items": [{ "title": "Take the ferry", "text": "From Sanur." }]
+      }
+    },
+    "pros_cons": {
+      "group": "pack",
+      "description": "Advantages and drawbacks side by side, each a short plain-text point the sources support.",
+      "data": {
+        "type": "object",
+        "required": ["pros", "cons"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "pros": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+          },
+          "cons": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        }
+      },
+      "example": { "pros": ["Quiet"], "cons": ["Far from the centre"] }
+    },
+    "fact_box": {
+      "group": "pack",
+      "description": "Key facts at a glance as label/value pairs (what, when, where, who). Only facts the sources state.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["label", "value"],
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "At a glance",
+        "items": [{ "label": "Where", "value": "Sanur" }]
+      }
+    },
+    "practical_information": {
+      "group": "pack",
+      "description": "Practical details for a visit as label/value pairs (getting there, what to bring, booking). Only details the sources state.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["label", "value"],
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "items": [
+          { "label": "Getting there", "value": "Taxi from the airport." }
+        ]
+      }
+    },
+    "article_summary": {
+      "group": "pack",
+      "description": "Key takeaways: two to six one-sentence points that sum up the piece, placed near the top.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        }
+      },
+      "example": { "items": ["The Batujimbar location closed."] }
+    },
+    "timeline": {
+      "group": "pack",
+      "description": "Dated events in order (a chronology): each entry has a date as the sources give it, a title and a short text.",
+      "data": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["date", "title"],
+              "properties": {
+                "date": { "type": "string", "minLength": 1, "maxLength": 60 },
+                "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "text": { "type": "string", "maxLength": 1000 }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "items": [{ "date": "2019", "title": "Opened in Batujimbar" }]
+      }
+    },
+    "chart": {
+      "group": "data",
+      "x-opt-in": true,
+      "description": "A chart of numbers printed on one fetched source page, with that page cited. Use it only when the source gives a real series or comparison that a chart makes clearer than a sentence; most pieces need no chart and a piece has at most one or two. Copy every value and label exactly as the source prints it, one unit per chart. Never compute, round, estimate, interpolate, extrapolate or fill in a value: if a point is missing, chart only what the source states or leave the chart out. pie and donut are parts of one whole (percentages add up to 100), one series.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title",
+          "kind",
+          "unit",
+          "categories",
+          "series",
+          "source_url",
+          "source_title",
+          "as_of"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "x-origin": "ai_generated"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["bar", "column", "line", "area", "pie", "donut"],
+            "x-origin": "ai_generated"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "x-origin": "ai_generated"
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 24,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+          },
+          "series": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["name", "values"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "values": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 24,
+                  "items": { "type": "number" }
+                }
+              }
+            }
+          },
+          "stacked": { "type": "boolean", "x-origin": "ai_generated" },
+          "x_label": {
+            "type": "string",
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "y_label": {
+            "type": "string",
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "source_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "source_title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "as_of": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "dataset_ref": {
+            "type": "string",
+            "maxLength": 160,
+            "x-format": "dataset-ref",
+            "x-lookup": "dataset",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "title": "Share of households with broadband",
+        "kind": "column",
+        "unit": "%",
+        "categories": ["2022", "2023", "2024"],
+        "series": [
+          { "name": "Urban", "values": [71, 74, 78] },
+          { "name": "Rural", "values": [48, 52, 55.5] }
+        ],
+        "x_label": "Year",
+        "source_url": "https://example.org/broadband-report",
+        "source_title": "Broadband report",
+        "as_of": "March 2025"
+      }
+    },
+    "diagram": {
+      "group": "data",
+      "x-opt-in": true,
+      "description": "A diagram of how something works: flow (steps with arrows, no loops), cycle (a loop that returns to its start), hierarchy (a tree with one root), comparison (before and after pairs: each edge goes from one left node to one right node). Use it only when the structure itself is what the reader needs (a handshake, an agent loop, a route, a rotation) and prose or a list would not show it; most pieces need no diagram and a piece has at most one or two. Short labels in sentence case. A number, date or named product or company in a label must be stated by a source; the text around the diagram explains it.",
+      "data": {
+        "type": "object",
+        "required": ["title", "kind", "nodes", "edges"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "x-origin": "ai_generated"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["flow", "cycle", "hierarchy", "comparison"],
+            "x-origin": "ai_generated"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 12,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+                "note": { "type": "string", "maxLength": 80 }
+              }
+            }
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "to": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "label": { "type": "string", "maxLength": 30 }
+              }
+            }
+          },
+          "column_labels": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "x-origin": "ai_generated",
+            "items": { "type": "string", "minLength": 1, "maxLength": 30 }
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "How a client reaches a site through a VPN",
+        "kind": "flow",
+        "nodes": [
+          { "id": "client", "label": "Your device", "note": "Encrypts the traffic" },
+          { "id": "server", "label": "VPN server", "note": "Decrypts and forwards it" },
+          { "id": "site", "label": "Website" }
+        ],
+        "edges": [
+          { "from": "client", "to": "server", "label": "encrypted" },
+          { "from": "server", "to": "site" }
+        ],
+        "caption": "The site sees the address of the server, not the device."
+      }
+    },
+    "embed": {
+      "group": "media",
+      "x-opt-in": true,
+      "description": "One external video or audio player: a YouTube or Vimeo video, a Spotify, SoundCloud, Apple Music or Mixcloud track, album, playlist or show. The writer never types an address: it places a slot with the id of a candidate the code verified, and the code fills provider, url, title and the rest. Only the caption is written, one plain sentence of what the reader will find there, without claims the title does not support. Shown as a sandboxed player with a plain link to the resource.",
+      "data": {
+        "type": "object",
+        "required": ["provider", "url", "title"],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["youtube", "vimeo", "spotify", "soundcloud", "apple_music", "mixcloud"],
+            "x-origin": "derived"
+          },
+          "url": { "type": "string", "minLength": 1, "maxLength": 500, "x-format": "uri", "x-origin": "derived" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200, "x-origin": "derived" },
+          "aspect": { "type": "string", "enum": ["16:9", "4:3", "1:1", "audio"], "x-origin": "derived" },
+          "start": { "type": "integer", "minimum": 0, "maximum": 359999, "x-origin": "derived" },
+          "caption": { "type": "string", "maxLength": 300, "x-origin": "ai_generated" }
+        }
+      },
+      "example": {
+        "provider": "youtube",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "title": "Never Gonna Give You Up",
+        "aspect": "16:9",
+        "caption": "The official video of the song."
+      }
+    },
+    "map": {
+      "group": "media",
+      "x-opt-in": true,
+      "description": "A place on a map from coordinates the code found: a record of the site, a fetched page or a geocoder answer. The writer never types a coordinate: it places a slot with the id of a candidate the code verified, and the code fills lat, lng, label and the rest. Only the caption is written, one plain sentence about why the place matters to the text. Shown as an OpenStreetMap embed (or Google when asked) with links to OpenStreetMap, Google Maps and Apple Maps.",
+      "data": {
+        "type": "object",
+        "required": ["lat", "lng", "label"],
+        "properties": {
+          "lat": { "type": "number", "minimum": -90, "maximum": 90, "x-origin": "derived" },
+          "lng": { "type": "number", "minimum": -180, "maximum": 180, "x-origin": "derived" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120, "x-origin": "ai_generated" },
+          "zoom": { "type": "integer", "minimum": 1, "maximum": 19, "default": 15, "x-origin": "derived" },
+          "address": { "type": "string", "maxLength": 200, "x-origin": "derived" },
+          "markers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "x-origin": "derived",
+            "items": {
+              "type": "object",
+              "required": ["lat", "lng", "label"],
+              "properties": {
+                "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+                "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+                "label": { "type": "string", "minLength": 1, "maxLength": 120 }
+              }
+            }
+          },
+          "provider": { "type": "string", "enum": ["osm", "google"], "default": "osm", "x-origin": "derived" },
+          "source_kind": {
+            "type": "string",
+            "enum": ["site_record", "source_page", "geocoder"],
+            "x-origin": "derived"
+          },
+          "source_url": { "type": "string", "maxLength": 500, "x-format": "uri", "x-origin": "derived" },
+          "caption": { "type": "string", "maxLength": 300, "x-origin": "ai_generated" }
+        }
+      },
+      "example": {
+        "lat": -8.6573,
+        "lng": 115.2166,
+        "label": "Sanur Beach",
+        "zoom": 15,
+        "address": "Jl. Danau Tamblingan, Sanur, Bali",
+        "provider": "osm",
+        "source_kind": "site_record",
+        "caption": "The beach the text starts from."
+      }
+    }
+  }
+}

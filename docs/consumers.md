@@ -1,0 +1,43 @@
+# Using SpicaBlocks in a product
+
+## Data
+A block is `{id, type, version, data, settings: {width, style}}`. Each type's `data` is described in `contracts/v1/blocks.schema.json`.
+- `code`, `chart`, `diagram`, `embed` and `map` are opt-in. A site enables them by listing them in its `x-block-types`.
+- Stored v1 blocks keep their meaning in every 1.x package.
+
+## Python (Django or any service)
+```python
+import spicablocks as sb
+
+blocks, errors = sb.normalize_blocks(payload["blocks"], allowed=site_block_types)  # validate + sanitize
+html = sb.render_blocks_html(blocks)      # neutral semantic HTML for legacy body, RSS, search, email
+words = sb.word_count(blocks)
+schema_path = sb.resource("blocks.schema.json")
+```
+- Always store the normalized blocks.
+- `rich_text` HTML is safe only after `normalize_blocks` or `sanitize_html`.
+
+## React / Next.js
+```tsx
+import "@spicanet/blocks-react/spica-blocks.css";
+import { SpicaBlocks } from "@spicanet/blocks-react";
+
+<SpicaBlocks blocks={blocks} labels={labels} components={overrides} />
+```
+- The renderer is a plain server component: no hooks, no client JavaScript, no data fetching.
+- Theme it with the `--sb-*` CSS variables. Keep the `sb-*` classes.
+- `@spicanet/blocks-core` gives the registry and types (`SPICA_BLOCK_TYPES`, `SpicaBlockType`, `isSpicaBlockType`) without React.
+
+## Moving from a vendored kit copy (SB02)
+Migrate one consumer at a time, in this order: SpicaSEO → Bagus Bali → SpicaCMS.
+
+1. **Prove parity.** The consumer's vendored files have the hashes in `contracts/v1/SOURCE.json`.
+   - Its own fixtures, plus `fixtures/v1/all-blocks.json`, must give the same normalized blocks, HTML and React markup through the vendored copy and the package.
+   - Check TOC/anchor ids, JSON-LD and URLs, light and dark themes, and responsive layout.
+2. **Switch.** Change imports to the package, pinned to an exact version and checksum. Keep the vendored files in place for one release.
+3. **Roll back** by restoring the previous import. Stored data does not change, so no data migration is needed either way.
+4. **Remove** the vendored copy only after a verified production release on the package.
+
+## Never
+- Do not fetch the kit at runtime, or download packages during the application's runtime.
+- Do not copy a new vendored kit into a repository once a certified package release exists.

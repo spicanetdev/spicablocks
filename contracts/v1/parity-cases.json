@@ -1,0 +1,976 @@
+{
+ "description": "Shared cases of the Spica Blocks kit: spica_blocks.py (test_spica_blocks_kit.py) and SpicaBlocks.tsx (frontend/src/shared/lib/spica-blocks-kit.test.ts) must give exactly these answers. Test data, not a kit file; a site copy of the kit test skips it when absent.",
+ "embed": [
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://youtube.com/watch?v=dQw4w9WgXcQ&list=PL123&index=2",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://youtu.be/dQw4w9WgXcQ",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://youtu.be/dQw4w9WgXcQ?t=90",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90",
+    "aspect": "16:9",
+    "start": 90
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90",
+    "aspect": "16:9",
+    "start": 90
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=3723",
+    "aspect": "16:9",
+    "start": 3723
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&start=45",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=45",
+    "aspect": "16:9",
+    "start": 45
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=0",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=abc",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "HTTPS://WWW.YouTube.com/watch?v=dQw4w9WgXcQ",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ#fragment",
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXc",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQx",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/watch",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/redirect?q=https%3A%2F%2Fevil.example%2F&v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://evilyoutube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com@evil.example/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://evil.example/@www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com:8443/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com:443/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com\\@evil.example/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "http://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "//www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "javascript:alert(1)//https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "data:text/html,https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ\"onload=\"x",
+   "expected": null
+  },
+  {
+   "url": " https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ\n",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com//watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.youtube.com/shorts/../dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://www.yoütube.com/watch?v=dQw4w9WgXcQ",
+   "expected": null
+  },
+  {
+   "url": "https://vimeo.com/76979871",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://www.vimeo.com/76979871/abcdef1234",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871?h=abcdef1234",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://vimeo.com/76979871?h=abcdef1234",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871?h=abcdef1234",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://vimeo.com/76979871#t=1m",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871#t=60s",
+    "aspect": "16:9",
+    "start": 60
+   }
+  },
+  {
+   "url": "https://vimeo.com/76979871#t=45s",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871#t=45s",
+    "aspect": "16:9",
+    "start": 45
+   }
+  },
+  {
+   "url": "https://player.vimeo.com/video/76979871",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://player.vimeo.com/video/76979871?h=0123456789ab",
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871?h=0123456789ab",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://vimeo.com/channels/staffpicks/76979871",
+   "expected": null
+  },
+  {
+   "url": "https://vimeo.com/abc",
+   "expected": null
+  },
+  {
+   "url": "https://vimeo.com/76979871/NOTHEXHASH!",
+   "expected": null
+  },
+  {
+   "url": "https://player.vimeo.com/76979871",
+   "expected": null
+  },
+  {
+   "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc123",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/intl-de/album/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/album/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/episode/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/episode/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/show/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/show/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/artist/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/artist/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://open.spotify.com/user/someone",
+   "expected": null
+  },
+  {
+   "url": "https://open.spotify.com/track/short",
+   "expected": null
+  },
+  {
+   "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT/extra",
+   "expected": null
+  },
+  {
+   "url": "https://spotify.link/abc",
+   "expected": null
+  },
+  {
+   "url": "https://play.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/forss/flickermood",
+   "expected": {
+    "provider": "soundcloud",
+    "embed_src": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://m.soundcloud.com/forss/flickermood?utm_source=x",
+   "expected": {
+    "provider": "soundcloud",
+    "embed_src": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://soundcloud.com/forss/sets/soulhack",
+   "expected": {
+    "provider": "soundcloud",
+    "embed_src": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fsets%2Fsoulhack",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://soundcloud.com/forss",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/forss/tracks",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/forss/albums",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/discover/sets",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/you/likes",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/forss/flicker.mood",
+   "expected": null
+  },
+  {
+   "url": "https://soundcloud.com/forss/other/flickermood",
+   "expected": null
+  },
+  {
+   "url": "https://on.soundcloud.com/abc",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/us/album/thriller/269572838",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/us/album/thriller/269572838",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://music.apple.com/us/album/thriller/269572838?i=269572839",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/us/album/thriller/269572838?i=269572839",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://music.apple.com/gb/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/gb/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://embed.music.apple.com/us/song/billie-jean/269572842",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/us/song/billie-jean/269572842",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://music.apple.com/us/album/269572838",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/us/album/269572838",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://music.apple.com/us/artist/michael-jackson/32940",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/us/album/thriller/269572838?i=abc",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/usa/album/thriller/269572838",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/us/album/thr%2e%2eiller/269572838",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/us/album/thr%2Filler/269572838",
+   "expected": null
+  },
+  {
+   "url": "https://music.apple.com/us/album/thr%41iller/269572838",
+   "expected": {
+    "provider": "apple_music",
+    "embed_src": "https://embed.music.apple.com/us/album/thr%41iller/269572838",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://www.mixcloud.com/NTSRadio/floating-points-nts-radio/",
+   "expected": {
+    "provider": "mixcloud",
+    "embed_src": "https://www.mixcloud.com/widget/iframe/?feed=%2FNTSRadio%2Ffloating-points-nts-radio%2F",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://mixcloud.com/NTSRadio/floating-points-nts-radio",
+   "expected": {
+    "provider": "mixcloud",
+    "embed_src": "https://www.mixcloud.com/widget/iframe/?feed=%2FNTSRadio%2Ffloating-points-nts-radio%2F",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://www.mixcloud.com/NTSRadio/",
+   "expected": null
+  },
+  {
+   "url": "https://www.mixcloud.com/discover/jazz/",
+   "expected": null
+  },
+  {
+   "url": "https://www.mixcloud.com/widget/iframe/?feed=%2Fa%2Fb%2F",
+   "expected": null
+  },
+  {
+   "url": "https://www.mixcloud.com/a/b/c/",
+   "expected": null
+  },
+  {
+   "url": "https://example.com/video",
+   "expected": null
+  },
+  {
+   "url": "https://www.dailymotion.com/video/x7tgad0",
+   "expected": null
+  },
+  {
+   "url": "https://twitter.com/x/status/1",
+   "expected": null
+  },
+  {
+   "url": "",
+   "expected": null
+  },
+  {
+   "url": "not a url",
+   "expected": null
+  },
+  {
+   "url": "https://",
+   "expected": null
+  },
+  {
+   "url": "https:///watch",
+   "expected": null
+  }
+ ],
+ "embed_start": [
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "start": 120,
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=120",
+    "aspect": "16:9",
+    "start": 120
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30",
+   "start": 120,
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=120",
+    "aspect": "16:9",
+    "start": 120
+   }
+  },
+  {
+   "url": "https://vimeo.com/76979871",
+   "start": 90,
+   "expected": {
+    "provider": "vimeo",
+    "embed_src": "https://player.vimeo.com/video/76979871#t=90s",
+    "aspect": "16:9",
+    "start": 90
+   }
+  },
+  {
+   "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+   "start": 90,
+   "expected": {
+    "provider": "spotify",
+    "embed_src": "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT",
+    "aspect": "audio"
+   }
+  },
+  {
+   "url": "https://youtu.be/dQw4w9WgXcQ",
+   "start": 0,
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  },
+  {
+   "url": "https://youtu.be/dQw4w9WgXcQ",
+   "start": 400000,
+   "expected": {
+    "provider": "youtube",
+    "embed_src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "aspect": "16:9"
+   }
+  }
+ ],
+ "map": [
+  {
+   "data": {
+    "lat": -8.6573,
+    "lng": 115.2166,
+    "label": "Sanur Beach"
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=115.202867,-8.665785,115.230333,-8.648815&marker=-8.6573,115.2166",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=-8.6573&mlon=115.2166#map=15/-8.6573/115.2166",
+    "google": "https://www.google.com/maps/search/?api=1&query=-8.6573,115.2166",
+    "apple": "https://maps.apple.com/?ll=-8.6573,115.2166&q=Sanur%20Beach"
+   }
+  },
+  {
+   "data": {
+    "lat": -8.6573,
+    "lng": 115.2166,
+    "label": "Sanur Beach",
+    "zoom": 15,
+    "provider": "osm"
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=115.202867,-8.665785,115.230333,-8.648815&marker=-8.6573,115.2166",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=-8.6573&mlon=115.2166#map=15/-8.6573/115.2166",
+    "google": "https://www.google.com/maps/search/?api=1&query=-8.6573,115.2166",
+    "apple": "https://maps.apple.com/?ll=-8.6573,115.2166&q=Sanur%20Beach"
+   }
+  },
+  {
+   "data": {
+    "lat": -8.6573,
+    "lng": 115.2166,
+    "label": "Sanur Beach",
+    "zoom": 17,
+    "provider": "google"
+   },
+   "embed_src": "https://www.google.com/maps?q=-8.6573,115.2166&z=17&output=embed",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=-8.6573&mlon=115.2166#map=17/-8.6573/115.2166",
+    "google": "https://www.google.com/maps/search/?api=1&query=-8.6573,115.2166",
+    "apple": "https://maps.apple.com/?ll=-8.6573,115.2166&q=Sanur%20Beach"
+   }
+  },
+  {
+   "data": {
+    "lat": 0,
+    "lng": 0,
+    "label": "Null Island",
+    "zoom": 1
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=-180,-85,180,85&marker=0,0",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=0&mlon=0#map=1/0/0",
+    "google": "https://www.google.com/maps/search/?api=1&query=0,0",
+    "apple": "https://maps.apple.com/?ll=0,0&q=Null%20Island"
+   }
+  },
+  {
+   "data": {
+    "lat": 51.5007,
+    "lng": -0.1246,
+    "label": "Big Ben (Elizabeth Tower)",
+    "zoom": 19
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=-0.125458,51.500366,-0.123742,51.501034&marker=51.5007,-0.1246",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=51.5007&mlon=-0.1246#map=19/51.5007/-0.1246",
+    "google": "https://www.google.com/maps/search/?api=1&query=51.5007,-0.1246",
+    "apple": "https://maps.apple.com/?ll=51.5007,-0.1246&q=Big%20Ben%20%28Elizabeth%20Tower%29"
+   }
+  },
+  {
+   "data": {
+    "lat": -1e-07,
+    "lng": -0.0,
+    "label": "Zero",
+    "zoom": 10
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=-0.439453,-0.274658,0.439453,0.274658&marker=0,0",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=0&mlon=0#map=10/0/0",
+    "google": "https://www.google.com/maps/search/?api=1&query=0,0",
+    "apple": "https://maps.apple.com/?ll=0,0&q=Zero"
+   }
+  },
+  {
+   "data": {
+    "lat": 89.9,
+    "lng": 179.9,
+    "label": "Far north-east",
+    "zoom": 3
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=123.65,81.935931,180,85&marker=89.9,179.9",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=89.9&mlon=179.9#map=3/89.9/179.9",
+    "google": "https://www.google.com/maps/search/?api=1&query=89.9,179.9",
+    "apple": "https://maps.apple.com/?ll=89.9,179.9&q=Far%20north-east"
+   }
+  },
+  {
+   "data": {
+    "lat": -89.9,
+    "lng": -179.9,
+    "label": "Far south-west",
+    "zoom": 5
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=-180,-85,-165.8375,-84.233983&marker=-89.9,-179.9",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=-89.9&mlon=-179.9#map=5/-89.9/-179.9",
+    "google": "https://www.google.com/maps/search/?api=1&query=-89.9,-179.9",
+    "apple": "https://maps.apple.com/?ll=-89.9,-179.9&q=Far%20south-west"
+   }
+  },
+  {
+   "data": {
+    "lat": 35.6586,
+    "lng": 139.7454,
+    "label": "東京タワー & Co's \"tower\"",
+    "zoom": 14
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=139.717934,35.644652,139.772866,35.672548&marker=35.6586,139.7454",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=35.6586&mlon=139.7454#map=14/35.6586/139.7454",
+    "google": "https://www.google.com/maps/search/?api=1&query=35.6586,139.7454",
+    "apple": "https://maps.apple.com/?ll=35.6586,139.7454&q=%E6%9D%B1%E4%BA%AC%E3%82%BF%E3%83%AF%E3%83%BC%20%26%20Co%27s%20%22tower%22"
+   }
+  },
+  {
+   "data": {
+    "lat": 48.8584,
+    "lng": 2.2945,
+    "label": "Eiffel Tower",
+    "zoom": 14,
+    "markers": [
+     {
+      "lat": 48.8606,
+      "lng": 2.3376,
+      "label": "Louvre"
+     },
+     {
+      "lat": 48.853,
+      "lng": 2.3499,
+      "label": "Notre-Dame"
+     }
+    ]
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=2.267034,48.841705,2.377366,48.871893&marker=48.8584,2.2945",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=48.8584&mlon=2.2945#map=14/48.8584/2.2945",
+    "google": "https://www.google.com/maps/search/?api=1&query=48.8584,2.2945",
+    "apple": "https://maps.apple.com/?ll=48.8584,2.2945&q=Eiffel%20Tower"
+   }
+  },
+  {
+   "data": {
+    "lat": 48.8584,
+    "lng": 2.2945,
+    "label": "Eiffel Tower",
+    "zoom": 14,
+    "provider": "google",
+    "markers": [
+     {
+      "lat": 48.8606,
+      "lng": 2.3376,
+      "label": "Louvre"
+     }
+    ]
+   },
+   "embed_src": "https://www.google.com/maps?q=48.8584,2.2945&z=14&output=embed",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=48.8584&mlon=2.2945#map=14/48.8584/2.2945",
+    "google": "https://www.google.com/maps/search/?api=1&query=48.8584,2.2945",
+    "apple": "https://maps.apple.com/?ll=48.8584,2.2945&q=Eiffel%20Tower"
+   }
+  },
+  {
+   "data": {
+    "lat": -8.409518,
+    "lng": 115.188919,
+    "label": "Bali",
+    "zoom": 9
+   },
+   "embed_src": "https://www.openstreetmap.org/export/embed.html?bbox=114.310013,-8.952928,116.067825,-7.866108&marker=-8.409518,115.188919",
+   "links": {
+    "osm": "https://www.openstreetmap.org/?mlat=-8.409518&mlon=115.188919#map=9/-8.409518/115.188919",
+    "google": "https://www.google.com/maps/search/?api=1&query=-8.409518,115.188919",
+    "apple": "https://maps.apple.com/?ll=-8.409518,115.188919&q=Bali"
+   }
+  },
+  {
+   "data": {
+    "lat": 91,
+    "lng": 0,
+    "label": "Bad"
+   },
+   "embed_src": null,
+   "links": null
+  },
+  {
+   "data": {
+    "lat": 0,
+    "lng": 181,
+    "label": "Bad"
+   },
+   "embed_src": null,
+   "links": null
+  },
+  {
+   "data": {
+    "lat": "1",
+    "lng": 2,
+    "label": "Bad"
+   },
+   "embed_src": null,
+   "links": null
+  },
+  {
+   "data": {
+    "label": "No point"
+   },
+   "embed_src": null,
+   "links": null
+  }
+ ],
+ "render": [
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "youtube",
+     "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s",
+     "title": "Rick & \"Roll\" it's here",
+     "aspect": "16:9",
+     "start": 90,
+     "caption": "Caption with markup & ampersand."
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--youtube sb-embed--16-9\"><div class=\"sb-embed__frame\"><iframe src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90\" title=\"Rick &amp; &quot;Roll&quot; it&#x27;s here\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=1m30s\" rel=\"nofollow noopener\" target=\"_blank\">Open on YouTube</a></p><figcaption>Caption with markup &amp; ampersand.</figcaption></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "youtube",
+     "url": "https://youtu.be/dQw4w9WgXcQ",
+     "title": "Plain"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--youtube sb-embed--16-9\"><div class=\"sb-embed__frame\"><iframe src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\" title=\"Plain\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://youtu.be/dQw4w9WgXcQ\" rel=\"nofollow noopener\" target=\"_blank\">Open on YouTube</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "vimeo",
+     "url": "https://vimeo.com/76979871/abcdef1234",
+     "title": "Vimeo clip",
+     "aspect": "4:3",
+     "start": 30
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--vimeo sb-embed--4-3\"><div class=\"sb-embed__frame\"><iframe src=\"https://player.vimeo.com/video/76979871?h=abcdef1234#t=30s\" title=\"Vimeo clip\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://vimeo.com/76979871/abcdef1234\" rel=\"nofollow noopener\" target=\"_blank\">Open on Vimeo</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "spotify",
+     "url": "https://open.spotify.com/intl-de/track/4cOdK2wGLETKBW3PvgPWqT?si=1",
+     "title": "A track",
+     "aspect": "audio"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--spotify sb-embed--audio\"><div class=\"sb-embed__frame\"><iframe src=\"https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT\" title=\"A track\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://open.spotify.com/intl-de/track/4cOdK2wGLETKBW3PvgPWqT?si=1\" rel=\"nofollow noopener\" target=\"_blank\">Open on Spotify</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "soundcloud",
+     "url": "https://soundcloud.com/forss/sets/soulhack",
+     "title": "A set"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--soundcloud sb-embed--audio\"><div class=\"sb-embed__frame\"><iframe src=\"https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fsets%2Fsoulhack\" title=\"A set\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://soundcloud.com/forss/sets/soulhack\" rel=\"nofollow noopener\" target=\"_blank\">Open on SoundCloud</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "apple_music",
+     "url": "https://music.apple.com/us/album/thriller/269572838?i=269572839",
+     "title": "Thriller",
+     "aspect": "audio"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--apple_music sb-embed--audio\"><div class=\"sb-embed__frame\"><iframe src=\"https://embed.music.apple.com/us/album/thriller/269572838?i=269572839\" title=\"Thriller\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://music.apple.com/us/album/thriller/269572838?i=269572839\" rel=\"nofollow noopener\" target=\"_blank\">Open on Apple Music</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "embed",
+    "data": {
+     "provider": "mixcloud",
+     "url": "https://www.mixcloud.com/NTSRadio/floating-points-nts-radio/",
+     "title": "A mix",
+     "aspect": "1:1"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-embed sb-embed--mixcloud sb-embed--1-1\"><div class=\"sb-embed__frame\"><iframe src=\"https://www.mixcloud.com/widget/iframe/?feed=%2FNTSRadio%2Ffloating-points-nts-radio%2F\" title=\"A mix\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\" allow=\"encrypted-media; fullscreen; picture-in-picture\"></iframe></div><p class=\"sb-embed__link\"><a href=\"https://www.mixcloud.com/NTSRadio/floating-points-nts-radio/\" rel=\"nofollow noopener\" target=\"_blank\">Open on Mixcloud</a></p></figure>"
+  },
+  {
+   "block": {
+    "type": "map",
+    "data": {
+     "lat": -8.6573,
+     "lng": 115.2166,
+     "label": "Sanur Beach",
+     "zoom": 15,
+     "address": "Jl. Danau Tamblingan, Sanur, Bali",
+     "provider": "osm",
+     "caption": "Where it starts."
+    }
+   },
+   "html": "<figure class=\"sb-block sb-map sb-map--osm\"><div class=\"sb-map__frame\"><iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=115.202867,-8.665785,115.230333,-8.648815&amp;marker=-8.6573,115.2166\" title=\"Sanur Beach\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></div><p class=\"sb-map__place\"><strong>Sanur Beach</strong> <span class=\"sb-map__address\">Jl. Danau Tamblingan, Sanur, Bali</span></p><ul class=\"sb-map__links\"><li><a href=\"https://www.openstreetmap.org/?mlat=-8.6573&amp;mlon=115.2166#map=15/-8.6573/115.2166\" rel=\"nofollow noopener\" target=\"_blank\">OpenStreetMap</a></li><li><a href=\"https://www.google.com/maps/search/?api=1&amp;query=-8.6573,115.2166\" rel=\"nofollow noopener\" target=\"_blank\">Google Maps</a></li><li><a href=\"https://maps.apple.com/?ll=-8.6573,115.2166&amp;q=Sanur%20Beach\" rel=\"nofollow noopener\" target=\"_blank\">Apple Maps</a></li></ul><figcaption>Where it starts.</figcaption></figure>"
+  },
+  {
+   "block": {
+    "type": "map",
+    "data": {
+     "lat": 35.6586,
+     "lng": 139.7454,
+     "label": "東京タワー & Co's \"tower\"",
+     "zoom": 14,
+     "provider": "google"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-map sb-map--google\"><div class=\"sb-map__frame\"><iframe src=\"https://www.google.com/maps?q=35.6586,139.7454&amp;z=14&amp;output=embed\" title=\"東京タワー &amp; Co&#x27;s &quot;tower&quot;\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></div><p class=\"sb-map__place\"><strong>東京タワー &amp; Co&#x27;s &quot;tower&quot;</strong></p><ul class=\"sb-map__links\"><li><a href=\"https://www.openstreetmap.org/?mlat=35.6586&amp;mlon=139.7454#map=14/35.6586/139.7454\" rel=\"nofollow noopener\" target=\"_blank\">OpenStreetMap</a></li><li><a href=\"https://www.google.com/maps/search/?api=1&amp;query=35.6586,139.7454\" rel=\"nofollow noopener\" target=\"_blank\">Google Maps</a></li><li><a href=\"https://maps.apple.com/?ll=35.6586,139.7454&amp;q=%E6%9D%B1%E4%BA%AC%E3%82%BF%E3%83%AF%E3%83%BC%20%26%20Co%27s%20%22tower%22\" rel=\"nofollow noopener\" target=\"_blank\">Apple Maps</a></li></ul></figure>"
+  },
+  {
+   "block": {
+    "type": "map",
+    "data": {
+     "lat": 48.8584,
+     "lng": 2.2945,
+     "label": "Eiffel Tower",
+     "zoom": 14,
+     "markers": [
+      {
+       "lat": 48.8606,
+       "lng": 2.3376,
+       "label": "Louvre & more"
+      },
+      {
+       "lat": 48.853,
+       "lng": 2.3499,
+       "label": "Notre-Dame"
+      }
+     ],
+     "provider": "osm"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-map sb-map--osm\"><div class=\"sb-map__frame\"><iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=2.267034,48.841705,2.377366,48.871893&amp;marker=48.8584,2.2945\" title=\"Eiffel Tower\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></div><p class=\"sb-map__place\"><strong>Eiffel Tower</strong></p><ul class=\"sb-map__markers\"><li><a href=\"https://www.openstreetmap.org/?mlat=48.8606&amp;mlon=2.3376#map=14/48.8606/2.3376\" rel=\"nofollow noopener\" target=\"_blank\">Louvre &amp; more</a></li><li><a href=\"https://www.openstreetmap.org/?mlat=48.853&amp;mlon=2.3499#map=14/48.853/2.3499\" rel=\"nofollow noopener\" target=\"_blank\">Notre-Dame</a></li></ul><ul class=\"sb-map__links\"><li><a href=\"https://www.openstreetmap.org/?mlat=48.8584&amp;mlon=2.2945#map=14/48.8584/2.2945\" rel=\"nofollow noopener\" target=\"_blank\">OpenStreetMap</a></li><li><a href=\"https://www.google.com/maps/search/?api=1&amp;query=48.8584,2.2945\" rel=\"nofollow noopener\" target=\"_blank\">Google Maps</a></li><li><a href=\"https://maps.apple.com/?ll=48.8584,2.2945&amp;q=Eiffel%20Tower\" rel=\"nofollow noopener\" target=\"_blank\">Apple Maps</a></li></ul></figure>"
+  },
+  {
+   "block": {
+    "type": "map",
+    "data": {
+     "lat": 0,
+     "lng": 0,
+     "label": "Null Island",
+     "zoom": 15,
+     "provider": "osm"
+    }
+   },
+   "html": "<figure class=\"sb-block sb-map sb-map--osm\"><div class=\"sb-map__frame\"><iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-0.013733,-0.008583,0.013733,0.008583&amp;marker=0,0\" title=\"Null Island\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin allow-popups\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></div><p class=\"sb-map__place\"><strong>Null Island</strong></p><ul class=\"sb-map__links\"><li><a href=\"https://www.openstreetmap.org/?mlat=0&amp;mlon=0#map=15/0/0\" rel=\"nofollow noopener\" target=\"_blank\">OpenStreetMap</a></li><li><a href=\"https://www.google.com/maps/search/?api=1&amp;query=0,0\" rel=\"nofollow noopener\" target=\"_blank\">Google Maps</a></li><li><a href=\"https://maps.apple.com/?ll=0,0&amp;q=Null%20Island\" rel=\"nofollow noopener\" target=\"_blank\">Apple Maps</a></li></ul></figure>"
+  }
+ ]
+}
