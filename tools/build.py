@@ -36,7 +36,7 @@ def sha256(data: bytes) -> str:
 
 def verify() -> dict:
     source = json.loads((CONTRACT / "SOURCE.json").read_text())
-    actual = {p.name: sha256(p.read_bytes()) for p in sorted(CONTRACT.iterdir()) if p.name != "SOURCE.json"}
+    actual = {p.name: sha256(p.read_bytes()) for p in sorted(CONTRACT.iterdir()) if p.is_file() and p.name != "SOURCE.json"}
     if actual != source["sha256"]:
         drift = sorted(k for k in set(actual) | set(source["sha256"]) if actual.get(k) != source["sha256"].get(k))
         raise SystemExit(f"contracts/v1 does not match SOURCE.json: {', '.join(drift)}")

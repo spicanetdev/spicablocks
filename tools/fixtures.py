@@ -17,6 +17,9 @@ import json
 import sys
 from pathlib import Path
 
+# Never write bytecode next to a kit we load (the source contract, or a consumer's read-only checkout).
+sys.dont_write_bytecode = True
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "fixtures" / "v1"
 

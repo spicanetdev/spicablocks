@@ -31,7 +31,7 @@ import { SpicaBlocks } from "@spicanet/blocks-react";
 ## Moving from a vendored kit copy (SB02)
 Migrate one consumer at a time, in this order: SpicaSEO → Bagus Bali → SpicaCMS.
 
-1. **Prove parity.** The consumer's vendored files have the hashes in `contracts/v1/SOURCE.json`.
+1. **Prove parity.** Run `python3 tools/parity.py <consumer kit dir> --tsx <consumer SpicaBlocks.tsx>`, which reads the consumer and never writes to it. The consumer's vendored files have the hashes in `contracts/v1/SOURCE.json`.
    - Its own fixtures, plus `fixtures/v1/all-blocks.json`, must give the same normalized blocks, HTML and React markup through the vendored copy and the package.
    - Check TOC/anchor ids, JSON-LD and URLs, light and dark themes, and responsive layout.
 2. **Switch.** Change imports to the package, pinned to an exact version and checksum. Keep the vendored files in place for one release.
