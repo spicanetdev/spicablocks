@@ -60,13 +60,15 @@ def wheel(schema: dict) -> Path:
     for kit in ("spica_blocks.py", "blocks.schema.json", "parity-cases.json", "spica-blocks.css"):
         files[f"spicablocks/v1/{kit}"] = (CONTRACT / kit).read_bytes()
     info = f"spicablocks-{VERSION}.dist-info"
+    files[f"{info}/licenses/LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files[f"{info}/METADATA"] = (
-        "Metadata-Version: 2.1\n"
+        "Metadata-Version: 2.4\n"
         "Name: spicablocks\n"
         f"Version: {VERSION}\n"
         f"Summary: Spica Blocks content block kit (format v{schema['version']}, revision {schema['revision']})\n"
         "Requires-Python: >=3.10\n"
-        "License: Proprietary\n"
+        "License-Expression: Apache-2.0\n"
+        "License-File: LICENSE\n"
     ).encode()
     files[f"{info}/WHEEL"] = b"Wheel-Version: 1.0\nGenerator: spicablocks-tools\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
     record = []
@@ -91,7 +93,7 @@ def _package_json(name: str, description: str, extra: dict) -> str:
         "name": name,
         "version": VERSION,
         "description": description,
-        "license": "UNLICENSED",
+        "license": "Apache-2.0",
         "type": "module",
         "repository": {"type": "git", "url": "git+https://github.com/spicanetdev/spicablocks.git"},
     }
@@ -102,6 +104,7 @@ def blocks_core(schema: dict) -> Path:
     stage = BUILD / "npm" / "blocks-core"
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
+    shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
     types = list(schema["blocks"])
     opt_in = [t for t, spec in schema["blocks"].items() if spec.get("x-opt-in")]
     defaults = [t for t in types if t not in opt_in]
@@ -171,6 +174,7 @@ def blocks_react() -> Path:
         raise SystemExit("node_modules missing: run `pnpm install --frozen-lockfile` first")
     subprocess.run([str(tsc), "-p", str(stage / "tsconfig.json")], check=True, cwd=ROOT)
     shutil.copyfile(CONTRACT / "spica-blocks.css", out / "spica-blocks.css")
+    shutil.copyfile(ROOT / "LICENSE", out / "LICENSE")
     (out / "package.json").write_text(
         _package_json(
             "@spicanet/blocks-react",
