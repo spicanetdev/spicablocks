@@ -12,7 +12,7 @@
 Builds are deterministic, with fixed zip timestamps and `npm pack`. CI rebuilds and compares checksums.
 
 ## Distribution
-- **Where.** Releases are GitHub Releases on this private repository. The tag is `v<version>`, the assets are the three artifacts plus `SHA256SUMS`, and the release is created from a green `main` commit. Release tags are never moved or deleted.
+- **Where.** Releases are GitHub Releases on this repository. The tag is `v<version>`, the assets are the three artifacts plus `SHA256SUMS`, and the release is created from a green `main` commit. Release tags are never moved or deleted.
 - **Pinning.** Consumers pin the exact version and SHA-256:
   - pip `--require-hashes`, or a checked-in wheel plus its checksum;
   - pnpm lockfile integrity for the tarballs.

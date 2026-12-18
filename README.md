@@ -27,3 +27,7 @@ make smoke     # install the artifacts into a clean Django project and a clean N
 ```
 
 See [docs/consumers.md](docs/consumers.md) for adoption, [docs/release.md](docs/release.md) for versioning and distribution, and [AGENTS.md](AGENTS.md) for agent rules.
+
+## License
+
+Source code is licensed under [Apache-2.0](LICENSE).
