@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "format_revision": "1.3",
+  "format_revision": "1.4",
   "blocks": [
     {
       "id": "fx-rich-text",
@@ -433,6 +433,745 @@
         "provider": "osm",
         "source_kind": "site_record",
         "caption": "The beach the text starts from."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-gallery",
+      "type": "gallery",
+      "version": 1,
+      "data": {
+        "title": "Studio photos",
+        "layout": "grid",
+        "items": [
+          {
+            "src": "https://example.org/photo-1.jpg",
+            "alt": "Control room",
+            "caption": "Main desk"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-video",
+      "type": "video",
+      "version": 1,
+      "data": {
+        "title": "Demo walkthrough",
+        "src": "https://example.org/demo.mp4",
+        "caption": "Quick product tour",
+        "duration": "2:15"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-audio",
+      "type": "audio",
+      "version": 1,
+      "data": {
+        "title": "Episode 12: Live mastering",
+        "src": "https://example.org/ep12.mp3",
+        "artist": "Spica Radio",
+        "duration": "18:40"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-file-download",
+      "type": "file_download",
+      "version": 1,
+      "data": {
+        "title": "Press kit archive",
+        "url": "https://example.org/press-kit.pdf",
+        "file_format": "PDF",
+        "file_size": "4.2 MB"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-cta",
+      "type": "cta",
+      "version": 1,
+      "data": {
+        "title": "Try the live workspace",
+        "text": "Start free and inspect real coverage.",
+        "label": "Get started",
+        "url": "https://example.org/signup",
+        "tone": "primary"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-author-note",
+      "type": "author_note",
+      "version": 1,
+      "data": {
+        "name": "Alex Morgan",
+        "role": "Editor",
+        "text": "Tested every provider independently over 30 days."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-related-content",
+      "type": "related_content",
+      "version": 1,
+      "data": {
+        "title": "Read next",
+        "items": [
+          {
+            "title": "Residential vs datacenter proxies",
+            "url": "https://example.org/guides/types",
+            "tag": "Guide"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-disclosure",
+      "type": "disclosure",
+      "version": 1,
+      "data": {
+        "title": "Affiliate disclosure",
+        "kind": "affiliate",
+        "text": "Some links may earn a commission at no extra cost to you."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-methodology-note",
+      "type": "methodology_note",
+      "version": 1,
+      "data": {
+        "title": "How we test",
+        "text": "All latency checks run from three regions every 15 minutes.",
+        "updated_at": "2026-12"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-metric-grid",
+      "type": "metric_grid",
+      "version": 1,
+      "data": {
+        "title": "Key figures",
+        "items": [
+          {
+            "label": "Uptime",
+            "value": "99.94%",
+            "note": "30-day average"
+          },
+          {
+            "label": "Median latency",
+            "value": "142 ms"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-before-after",
+      "type": "before_after",
+      "version": 1,
+      "data": {
+        "title": "Migration impact",
+        "before_label": "Before",
+        "before": "Manual sitemap pings once a month.",
+        "after_label": "After",
+        "after": "Automatic IndexNow & GSC submission on publish."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-live-update",
+      "type": "live_update",
+      "version": 1,
+      "data": {
+        "timestamp": "2026-12-20 12:00 UTC",
+        "title": "Update",
+        "text": "Service restored across all regions.",
+        "status": "resolved"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-series-navigation",
+      "type": "series_navigation",
+      "version": 1,
+      "data": {
+        "title": "Series: Proxy basics",
+        "items": [
+          {
+            "title": "Part 1: Protocols",
+            "url": "https://example.org/part-1",
+            "current": true
+          },
+          {
+            "title": "Part 2: Rotation",
+            "url": "https://example.org/part-2"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-provider-card",
+      "type": "provider_card",
+      "version": 1,
+      "data": {
+        "ref": "example-provider",
+        "title": "Example provider card",
+        "url": "https://example.org/provider_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-live-metrics",
+      "type": "live_metrics",
+      "version": 1,
+      "data": {
+        "ref": "proxy-overview",
+        "title": "Example live metrics",
+        "url": "https://example.org/live_metrics"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-score-breakdown",
+      "type": "score_breakdown",
+      "version": 1,
+      "data": {
+        "title": "Score breakdown",
+        "overall": "8.7",
+        "scale": "10",
+        "items": [
+          {
+            "label": "Speed",
+            "score": 9.1
+          },
+          {
+            "label": "Reliability",
+            "score": 8.4
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-verdict",
+      "type": "verdict",
+      "version": 1,
+      "data": {
+        "title": "Our verdict",
+        "score": "8.7 / 10",
+        "best_for": "High-concurrency scraping",
+        "summary": "Strong IP pool stability and predictable pricing."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-offer-card",
+      "type": "offer_card",
+      "version": 1,
+      "data": {
+        "title": "Annual Starter Plan",
+        "provider": "ExampleProxy",
+        "price": "$49/mo",
+        "discount": "20% off",
+        "cta_label": "View offer",
+        "url": "https://example.org/offer"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-comparison-table",
+      "type": "comparison_table",
+      "version": 1,
+      "data": {
+        "title": "Plan comparison",
+        "columns": [
+          "Provider",
+          "Price",
+          "Locations"
+        ],
+        "rows": [
+          [
+            "Alpha",
+            "$45/mo",
+            "120+"
+          ],
+          [
+            "Beta",
+            "$60/mo",
+            "190+"
+          ]
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-release-card",
+      "type": "release_card",
+      "version": 1,
+      "data": {
+        "ref": "example-release",
+        "title": "Example release card",
+        "url": "https://example.org/release_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-artist-card",
+      "type": "artist_card",
+      "version": 1,
+      "data": {
+        "ref": "example-artist",
+        "title": "Example artist card",
+        "url": "https://example.org/artist_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-label-card",
+      "type": "label_card",
+      "version": 1,
+      "data": {
+        "ref": "example-label",
+        "title": "Example label card",
+        "url": "https://example.org/label_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-mix-card",
+      "type": "mix_card",
+      "version": 1,
+      "data": {
+        "ref": "example-mix",
+        "title": "Example mix card",
+        "url": "https://example.org/mix_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-tracklist",
+      "type": "tracklist",
+      "version": 1,
+      "data": {
+        "title": "Tracklist",
+        "items": [
+          {
+            "position": "01",
+            "artist": "Unit 4",
+            "title": "Night Sub",
+            "duration": "4:52"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-event-card",
+      "type": "event_card",
+      "version": 1,
+      "data": {
+        "ref": "example-event",
+        "title": "Example event card",
+        "url": "https://example.org/event_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-lineup",
+      "type": "lineup",
+      "version": 1,
+      "data": {
+        "title": "Main stage lineup",
+        "items": [
+          {
+            "name": "DJ Nova",
+            "stage": "Room 1",
+            "time": "23:00"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-event-schedule",
+      "type": "event_schedule",
+      "version": 1,
+      "data": {
+        "title": "Set times",
+        "items": [
+          {
+            "time": "22:00",
+            "title": "Doors & warm-up",
+            "location": "Main hall"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-ticket-offer",
+      "type": "ticket_offer",
+      "version": 1,
+      "data": {
+        "title": "Early Bird Pass",
+        "price": "$25",
+        "availability": "On sale",
+        "label": "Buy tickets",
+        "url": "https://example.org/tickets"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-itinerary",
+      "type": "itinerary",
+      "version": 1,
+      "data": {
+        "title": "Weekend in Ubud",
+        "items": [
+          {
+            "label": "Day 1",
+            "title": "Campuhan Ridge walk",
+            "text": "Start before 7 AM to beat the heat."
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-transport-option",
+      "type": "transport_option",
+      "version": 1,
+      "data": {
+        "title": "Airport transfer",
+        "mode": "Ferry + taxi",
+        "duration": "1h 20m",
+        "cost": "$18",
+        "summary": "Frequent daytime departures from the pier."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-opening-hours",
+      "type": "opening_hours",
+      "version": 1,
+      "data": {
+        "title": "Opening hours",
+        "items": [
+          {
+            "day": "Mon–Fri",
+            "hours": "09:00–18:00"
+          },
+          {
+            "day": "Sat–Sun",
+            "hours": "10:00–16:00"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-destination-card",
+      "type": "destination_card",
+      "version": 1,
+      "data": {
+        "ref": "example-destination",
+        "title": "Example destination card",
+        "url": "https://example.org/destination_card"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-feature-grid",
+      "type": "feature_grid",
+      "version": 1,
+      "data": {
+        "title": "Platform features",
+        "items": [
+          {
+            "title": "Live previews",
+            "text": "Inspect changes before publishing."
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-testimonial",
+      "type": "testimonial",
+      "version": 1,
+      "data": {
+        "quote": "Cut our weekly publishing review time in half.",
+        "author": "Jordan Lee",
+        "role": "Head of Content",
+        "company": "Northstar"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-pricing-table",
+      "type": "pricing_table",
+      "version": 1,
+      "data": {
+        "title": "Plans",
+        "items": [
+          {
+            "name": "Starter",
+            "price": "$0",
+            "period": "/mo",
+            "features": [
+              "1 site",
+              "Core blocks"
+            ]
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-course-summary",
+      "type": "course_summary",
+      "version": 1,
+      "data": {
+        "title": "SEO Architecture Bootcamp",
+        "level": "Intermediate",
+        "duration": "6 weeks",
+        "format": "Cohort",
+        "summary": "Hands-on technical SEO and structured content."
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-curriculum",
+      "type": "curriculum",
+      "version": 1,
+      "data": {
+        "title": "Syllabus",
+        "items": [
+          {
+            "module": "Module 1",
+            "title": "Content modeling",
+            "duration": "45 min"
+          }
+        ]
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-job-card",
+      "type": "job_card",
+      "version": 1,
+      "data": {
+        "title": "Senior Python Engineer",
+        "company": "Spicanet",
+        "location": "Remote",
+        "salary": "$120k–$150k",
+        "url": "https://example.org/jobs/1"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-property-card",
+      "type": "property_card",
+      "version": 1,
+      "data": {
+        "title": "2BR Villa near Chaweng",
+        "location": "Koh Samui",
+        "price": "$1,800/mo",
+        "specs": "2 bed · 2 bath · 140 m²",
+        "url": "https://example.org/listings/1"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-product-card",
+      "type": "product_card",
+      "version": 1,
+      "data": {
+        "title": "SpicaSEO Starter",
+        "vendor": "Spicanet",
+        "price": "$49/mo",
+        "summary": "Automated content and technical monitoring.",
+        "url": "https://example.org/product"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-lead-form-ref",
+      "type": "lead_form_ref",
+      "version": 1,
+      "data": {
+        "form_id": "newsletter-weekly",
+        "title": "Join the weekly briefing",
+        "description": "One curated email every Monday.",
+        "submit_label": "Subscribe"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-api-example",
+      "type": "api_example",
+      "version": 1,
+      "data": {
+        "title": "Health check",
+        "method": "GET",
+        "endpoint": "/api/v1/health",
+        "request": "curl https://example.org/api/v1/health",
+        "response": "{\"status\":\"ok\"}"
+      },
+      "settings": {
+        "width": "content",
+        "style": "default"
+      }
+    },
+    {
+      "id": "fx-version-availability",
+      "type": "version_availability",
+      "version": 1,
+      "data": {
+        "title": "Compatibility",
+        "items": [
+          {
+            "target": "Python 3.12+",
+            "status": "Supported"
+          },
+          {
+            "target": "React 18+",
+            "status": "Supported"
+          }
+        ]
       },
       "settings": {
         "width": "content",

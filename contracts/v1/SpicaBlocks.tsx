@@ -58,7 +58,7 @@ export interface SpicaBlockLabels {
 export type SpicaBlockComponents = Partial<Record<string, ComponentType<SpicaBlockProps>>>;
 
 export const SPICA_BLOCKS_VERSION = 1;
-export const SPICA_BLOCKS_REVISION = "1.3";
+export const SPICA_BLOCKS_REVISION = "1.4";
 
 const DEFAULT_LABELS: Required<SpicaBlockLabels> = {
   faq: "Questions and answers",
@@ -114,6 +114,61 @@ function Pairs({ block, cls }: { block: SpicaBlock; cls: string }) {
         ))}
       </dl>
     </aside>
+  );
+}
+
+function ListingCard({ block, cls }: { block: SpicaBlock; cls: string }) {
+  const url = safeUrl(block.data.url);
+  const title = str(block.data.title);
+  const bits = ["provider", "company", "vendor", "location", "price", "discount", "salary", "specs", "rating", "availability", "date", "coupon"]
+    .map((k) => str(block.data[k]))
+    .filter(Boolean)
+    .join(" · ");
+  const ctaTxt = str(block.data.cta_label) || str(block.data.label);
+  return (
+    <aside className={`sb-block sb-card ${cls}`}>
+      {url ? (
+        <a className="sb-card__title" href={url}>
+          {title}
+        </a>
+      ) : (
+        <strong className="sb-card__title">{title}</strong>
+      )}
+      {bits ? <p className="sb-muted">{bits}</p> : null}
+      {str(block.data.summary) ? <p>{str(block.data.summary)}</p> : null}
+      {url && ctaTxt ? (
+        <p>
+          <a className="sb-cta__btn" href={url}>
+            {ctaTxt}
+          </a>
+        </p>
+      ) : null}
+    </aside>
+  );
+}
+
+function ScheduleList({ block, cls }: { block: SpicaBlock; cls: string }) {
+  const items = records(block.data.items).filter((i) => str(i.title));
+  if (!items.length) return null;
+  return (
+    <section className={`sb-block ${cls}`}>
+      <Title text={str(block.data.title)} />
+      <ol>
+        {items.map((i, n) => {
+          const lead = str(i.time) || str(i.label) || str(i.module);
+          const tail = str(i.location) || str(i.duration);
+          const body = str(i.text) || str(i.summary) || str(i.note);
+          return (
+            <li key={n}>
+              {lead ? <span className="sb-muted">{lead} </span> : null}
+              <strong>{str(i.title)}</strong>
+              {tail ? <span className="sb-muted"> ({tail})</span> : null}
+              {body ? <p>{body}</p> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -2159,6 +2214,530 @@ const DEFAULTS: Record<string, ComponentType<SpicaBlockProps>> = {
             </li>
           ))}
         </ol>
+      </section>
+    );
+  },
+  // ---------------- Revision 1.4 fleet & template-pack blocks ----------------
+  gallery: ({ block }) => {
+    const layout = ["grid", "masonry", "strip"].includes(str(block.data.layout)) ? str(block.data.layout) : "grid";
+    const items = records(block.data.items).filter((i) => safeUrl(i.src));
+    if (!items.length) return null;
+    return (
+      <section className={`sb-block sb-gallery sb-gallery--${layout}`}>
+        <Title text={str(block.data.title)} />
+        <div className="sb-gallery__grid">
+          {items.map((i, n) => (
+            <figure key={n} className="sb-gallery__item">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={safeUrl(i.src)} alt={str(i.alt)} loading="lazy" />
+              {str(i.caption) ? <figcaption>{str(i.caption)}</figcaption> : null}
+            </figure>
+          ))}
+        </div>
+      </section>
+    );
+  },
+  video: ({ block }) => {
+    const src = safeUrl(block.data.src);
+    if (!src) return null;
+    const poster = safeUrl(block.data.poster);
+    const cap = [str(block.data.caption), str(block.data.duration)].filter(Boolean).join(" — ");
+    return (
+      <figure className="sb-block sb-video">
+        <Title text={str(block.data.title)} />
+        <video controls preload="metadata" poster={poster || undefined} src={src} />
+        {cap ? <figcaption>{cap}</figcaption> : null}
+      </figure>
+    );
+  },
+  audio: ({ block }) => {
+    const src = safeUrl(block.data.src);
+    if (!src) return null;
+    const meta = [str(block.data.artist), str(block.data.duration)].filter(Boolean).join(" — ");
+    return (
+      <figure className="sb-block sb-audio">
+        <strong className="sb-card__title">{str(block.data.title)}</strong>
+        {meta ? <p className="sb-muted">{meta}</p> : null}
+        <audio controls preload="metadata" src={src} />
+        {str(block.data.caption) ? <figcaption>{str(block.data.caption)}</figcaption> : null}
+      </figure>
+    );
+  },
+  file_download: ({ block }) => {
+    const url = safeUrl(block.data.url);
+    if (!url) return null;
+    const meta = [str(block.data.file_format), str(block.data.file_size)].filter(Boolean).join(" · ");
+    return (
+      <aside className="sb-block sb-card sb-download">
+        <a className="sb-card__title" href={url} rel="noopener">
+          {str(block.data.title)}
+        </a>
+        {str(block.data.description) ? <p>{str(block.data.description)}</p> : null}
+        {meta ? <p className="sb-muted">{meta}</p> : null}
+      </aside>
+    );
+  },
+  cta: ({ block }) => {
+    const url = safeUrl(block.data.url);
+    if (!url) return null;
+    const tone = ["primary", "neutral", "subtle"].includes(str(block.data.tone)) ? str(block.data.tone) : "primary";
+    return (
+      <aside className={`sb-block sb-cta sb-cta--${tone}`}>
+        <h3>{str(block.data.title)}</h3>
+        {str(block.data.text) ? <p>{str(block.data.text)}</p> : null}
+        <a className="sb-cta__btn" href={url}>
+          {str(block.data.label)}
+        </a>
+      </aside>
+    );
+  },
+  author_note: ({ block }) => {
+    const url = safeUrl(block.data.url);
+    const name = str(block.data.name);
+    return (
+      <aside className="sb-block sb-card sb-author-note">
+        <p className="sb-card__title">
+          {url ? <a href={url}>{name}</a> : name}
+          {str(block.data.role) ? <span className="sb-muted"> · {str(block.data.role)}</span> : null}
+        </p>
+        <p>{str(block.data.text)}</p>
+      </aside>
+    );
+  },
+  related_content: ({ block }) => {
+    const items = records(block.data.items).filter((i) => safeUrl(i.url));
+    if (!items.length) return null;
+    return (
+      <nav className="sb-block sb-related">
+        <Title text={str(block.data.title)} />
+        <ul>
+          {items.map((i, n) => (
+            <li key={n}>
+              <a href={safeUrl(i.url)}>{str(i.title)}</a>
+              {str(i.tag) ? <span className="sb-badge"> {str(i.tag)}</span> : null}
+              {str(i.summary) ? <p className="sb-muted">{str(i.summary)}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+  },
+  series_navigation: ({ block }) => {
+    const items = records(block.data.items).filter((i) => safeUrl(i.url));
+    if (!items.length) return null;
+    return (
+      <nav className="sb-block sb-series">
+        <Title text={str(block.data.title)} />
+        <ol>
+          {items.map((i, n) => (
+            <li key={n}>
+              <a href={safeUrl(i.url)} aria-current={i.current ? "page" : undefined}>
+                {str(i.title)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  },
+  disclosure: ({ block }) => {
+    const kind = ["affiliate", "sponsored", "editorial", "ai_assisted"].includes(str(block.data.kind))
+      ? str(block.data.kind)
+      : "editorial";
+    return (
+      <aside className={`sb-block sb-callout sb-callout--note sb-disclosure sb-disclosure--${kind}`}>
+        <Title text={str(block.data.title)} />
+        <p>{str(block.data.text)}</p>
+      </aside>
+    );
+  },
+  methodology_note: ({ block }) => {
+    const url = safeUrl(block.data.url);
+    const upd = str(block.data.updated_at);
+    return (
+      <aside className="sb-block sb-card sb-methodology">
+        <Title text={str(block.data.title)} />
+        <p>{str(block.data.text)}</p>
+        {upd || url ? (
+          <p className="sb-muted">
+            {upd ? `Updated ${upd}` : ""}
+            {upd && url ? " " : ""}
+            {url ? <a href={url}>Full methodology</a> : null}
+          </p>
+        ) : null}
+      </aside>
+    );
+  },
+  metric_grid: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.label) && str(i.value));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-metric-grid">
+        <Title text={str(block.data.title)} />
+        <dl className="sb-metric-grid__list">
+          {items.map((i, n) => (
+            <div key={n} className="sb-metric">
+              <dt>{str(i.label)}</dt>
+              <dd>
+                {str(i.value)}
+                {str(i.note) ? <span className="sb-metric__note">{str(i.note)}</span> : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    );
+  },
+  live_metrics: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.label) && str(i.value));
+    const meta = [str(block.data.source), str(block.data.as_of) ? `as of ${str(block.data.as_of)}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+    if (!items.length && !(str(block.data.title) && safeUrl(block.data.url))) return null;
+    return (
+      <section className="sb-block sb-live-metrics">
+        <Title text={str(block.data.title)} />
+        {items.length ? (
+          <dl className="sb-metric-grid__list">
+            {items.map((i, n) => (
+              <div key={n} className="sb-metric">
+                <dt>{str(i.label)}</dt>
+                <dd>
+                  {str(i.value)}
+                  {str(i.note) ? <span className="sb-metric__note">{str(i.note)}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {meta ? <p className="sb-muted">{meta}</p> : null}
+      </section>
+    );
+  },
+  before_after: ({ block }) => (
+    <section className="sb-block sb-before-after">
+      <Title text={str(block.data.title)} />
+      <div className="sb-before-after__grid">
+        <div className="sb-card">
+          <h4>{str(block.data.before_label) || "Before"}</h4>
+          <p>{str(block.data.before)}</p>
+        </div>
+        <div className="sb-card">
+          <h4>{str(block.data.after_label) || "After"}</h4>
+          <p>{str(block.data.after)}</p>
+        </div>
+      </div>
+    </section>
+  ),
+  live_update: ({ block }) => {
+    const status = ["info", "update", "resolved", "alert"].includes(str(block.data.status))
+      ? str(block.data.status)
+      : "update";
+    return (
+      <aside className={`sb-block sb-callout sb-live-update sb-live-update--${status}`}>
+        <p className="sb-muted">
+          <time>{str(block.data.timestamp)}</time> · {status.toUpperCase()}
+        </p>
+        <Title text={str(block.data.title)} />
+        <p>{str(block.data.text)}</p>
+      </aside>
+    );
+  },
+  provider_card: Card,
+  release_card: Card,
+  artist_card: Card,
+  label_card: Card,
+  mix_card: Card,
+  event_card: Card,
+  destination_card: Card,
+  score_breakdown: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.label));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-score">
+        <Title text={str(block.data.title)} />
+        {str(block.data.overall) ? (
+          <p className="sb-score__overall">
+            <strong>{str(block.data.overall)}</strong>
+            {str(block.data.scale) ? ` / ${str(block.data.scale)}` : ""}
+          </p>
+        ) : null}
+        <ul className="sb-score__list">
+          {items.map((i, n) => (
+            <li key={n}>
+              <span className="sb-score__label">{str(i.label)}</span> <strong>{String(i.score ?? "")}</strong>
+              {str(i.note) ? <span className="sb-muted"> — {str(i.note)}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  },
+  verdict: ({ block }) => {
+    const url = safeUrl(block.data.cta_url);
+    return (
+      <aside className="sb-block sb-card sb-verdict">
+        <Title text={str(block.data.title)} />
+        {str(block.data.score) ? <span className="sb-badge">{str(block.data.score)}</span> : null}
+        {str(block.data.best_for) ? <p className="sb-muted">Best for: {str(block.data.best_for)}</p> : null}
+        <p>{str(block.data.summary)}</p>
+        {url ? (
+          <p>
+            <a className="sb-cta__btn" href={url}>
+              {str(block.data.cta_label) || "Learn more"}
+            </a>
+          </p>
+        ) : null}
+      </aside>
+    );
+  },
+  offer_card: ({ block }) => <ListingCard block={block} cls="sb-offer-card" />,
+  ticket_offer: ({ block }) => <ListingCard block={block} cls="sb-ticket-offer" />,
+  job_card: ({ block }) => <ListingCard block={block} cls="sb-job-card" />,
+  property_card: ({ block }) => <ListingCard block={block} cls="sb-property-card" />,
+  product_card: ({ block }) => <ListingCard block={block} cls="sb-product-card" />,
+  comparison_table: ({ block }) => {
+    const cols = strings(block.data.columns);
+    const rows = list(block.data.rows).filter(Array.isArray) as unknown[][];
+    if (!cols.length || !rows.length) return null;
+    return (
+      <section className="sb-block sb-comparison">
+        <Title text={str(block.data.title)} />
+        <div className="sb-table-wrap">
+          <table className="sb-table">
+            {str(block.data.caption) ? <caption>{str(block.data.caption)}</caption> : null}
+            <thead>
+              <tr>
+                {cols.map((c, n) => (
+                  <th key={n} scope="col">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri}>
+                  {r.map((cell, ci) => (
+                    <td key={ci}>{str(cell)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  },
+  tracklist: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.title));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-tracklist">
+        <Title text={str(block.data.title)} />
+        <ol>
+          {items.map((i, n) => (
+            <li key={n}>
+              {str(i.position) ? <span className="sb-muted">{str(i.position)}. </span> : null}
+              {str(i.artist) ? `${str(i.artist)} — ` : null}
+              <strong>{str(i.title)}</strong>
+              {str(i.duration) ? <span className="sb-muted"> ({str(i.duration)})</span> : null}
+              {str(i.label) ? <span className="sb-muted"> [{str(i.label)}]</span> : null}
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  },
+  lineup: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.name));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-lineup">
+        <Title text={str(block.data.title)} />
+        <ul>
+          {items.map((i, n) => {
+            const url = safeUrl(i.url);
+            const meta = [str(i.stage), str(i.time)].filter(Boolean).join(" · ");
+            return (
+              <li key={n}>
+                {url ? <a href={url}>{str(i.name)}</a> : <strong>{str(i.name)}</strong>}
+                {meta ? <span className="sb-muted"> ({meta})</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  },
+  event_schedule: ({ block }) => <ScheduleList block={block} cls="sb-event-schedule" />,
+  itinerary: ({ block }) => <ScheduleList block={block} cls="sb-itinerary" />,
+  curriculum: ({ block }) => <ScheduleList block={block} cls="sb-curriculum" />,
+  transport_option: ({ block }) => {
+    const bits = [str(block.data.mode), str(block.data.duration), str(block.data.cost)].filter(Boolean).join(" · ");
+    const url = safeUrl(block.data.url);
+    return (
+      <aside className="sb-block sb-card sb-transport">
+        <Title text={str(block.data.title)} />
+        <p className="sb-muted">{bits}</p>
+        <p>
+          {str(block.data.summary)}
+          {url ? (
+            <>
+              {" "}
+              <a href={url}>Details</a>
+            </>
+          ) : null}
+        </p>
+      </aside>
+    );
+  },
+  opening_hours: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.day) && str(i.hours));
+    if (!items.length) return null;
+    return (
+      <aside className="sb-block sb-card sb-opening-hours">
+        <Title text={str(block.data.title)} />
+        <dl>
+          {items.map((i, n) => (
+            <div key={n} className="sb-pair">
+              <dt>{str(i.day)}</dt>
+              <dd>{str(i.hours)}</dd>
+            </div>
+          ))}
+        </dl>
+        {str(block.data.note) ? <p className="sb-muted">{str(block.data.note)}</p> : null}
+      </aside>
+    );
+  },
+  feature_grid: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.title));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-feature-grid">
+        <Title text={str(block.data.title)} />
+        <div className="sb-feature-grid__list">
+          {items.map((i, n) => (
+            <div key={n} className="sb-card">
+              <h4>{str(i.title)}</h4>
+              {str(i.text) ? <p>{str(i.text)}</p> : null}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  },
+  testimonial: ({ block }) => {
+    const attr = [str(block.data.author), str(block.data.role), str(block.data.company)].filter(Boolean).join(" — ");
+    return (
+      <figure className="sb-block sb-quote sb-testimonial">
+        <blockquote>
+          <p>{str(block.data.quote)}</p>
+        </blockquote>
+        <figcaption>{attr}</figcaption>
+      </figure>
+    );
+  },
+  pricing_table: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.name) && str(i.price));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-pricing">
+        <Title text={str(block.data.title)} />
+        <div className="sb-pricing__grid">
+          {items.map((i, n) => {
+            const feats = strings(i.features);
+            const url = safeUrl(i.cta_url);
+            return (
+              <div key={n} className="sb-card sb-pricing__tier">
+                <h4>{str(i.name)}</h4>
+                <p className="sb-pricing__price">
+                  <strong>{str(i.price)}</strong>
+                  {str(i.period) ? <span className="sb-muted"> {str(i.period)}</span> : null}
+                </p>
+                {str(i.summary) ? <p className="sb-muted">{str(i.summary)}</p> : null}
+                {feats.length ? (
+                  <ul>
+                    {feats.map((f, fi) => (
+                      <li key={fi}>{f}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {url ? (
+                  <a className="sb-cta__btn" href={url}>
+                    {str(i.cta_label) || "Select"}
+                  </a>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  },
+  course_summary: ({ block }) => {
+    const bits = [str(block.data.level), str(block.data.duration), str(block.data.format)].filter(Boolean).join(" · ");
+    const url = safeUrl(block.data.url);
+    return (
+      <aside className="sb-block sb-card sb-course-summary">
+        <strong className="sb-card__title">{str(block.data.title)}</strong>
+        {bits ? <p className="sb-muted">{bits}</p> : null}
+        {str(block.data.summary) ? <p>{str(block.data.summary)}</p> : null}
+        {url ? (
+          <p>
+            <a className="sb-cta__btn" href={url}>
+              {str(block.data.cta_label) || "View course"}
+            </a>
+          </p>
+        ) : null}
+      </aside>
+    );
+  },
+  lead_form_ref: ({ block }) => (
+    <aside className="sb-block sb-card sb-lead-form-ref" data-form-id={str(block.data.form_id)}>
+      <Title text={str(block.data.title)} />
+      {str(block.data.description) ? <p>{str(block.data.description)}</p> : null}
+      <p className="sb-muted">Form: {str(block.data.form_id)}</p>
+    </aside>
+  ),
+  api_example: ({ block }) => {
+    const method = str(block.data.method) || "GET";
+    return (
+      <section className="sb-block sb-code sb-api-example">
+        <Title text={str(block.data.title)} />
+        <p>
+          <strong>{method}</strong> <code>{str(block.data.endpoint)}</code>
+        </p>
+        <pre>
+          <code>{str(block.data.request)}</code>
+        </pre>
+        {str(block.data.response) ? (
+          <pre>
+            <code>{str(block.data.response)}</code>
+          </pre>
+        ) : null}
+      </section>
+    );
+  },
+  version_availability: ({ block }) => {
+    const items = records(block.data.items).filter((i) => str(i.target) && str(i.status));
+    if (!items.length) return null;
+    return (
+      <section className="sb-block sb-version-availability">
+        <Title text={str(block.data.title)} />
+        <div className="sb-table-wrap">
+          <table className="sb-table">
+            <tbody>
+              {items.map((i, n) => (
+                <tr key={n}>
+                  <td>{str(i.target)}</td>
+                  <td>{str(i.status)}</td>
+                  <td>{str(i.note)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     );
   },

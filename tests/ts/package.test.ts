@@ -70,7 +70,7 @@ describe.skipIf(!built)("built packages", () => {
     const core = await import(pathToFileURL(path.join(BUILT, "blocks-core/index.js")).href);
     const types = Object.keys(SCHEMA.blocks);
     expect(core.SPICA_BLOCK_TYPES).toEqual(types);
-    expect(types).toHaveLength(25);
+    expect(types).toHaveLength(68);
     expect(core.SPICA_BLOCKS_VERSION).toBe(SCHEMA.version);
     expect(core.SPICA_BLOCKS_REVISION).toBe(SCHEMA.revision);
     expect(core.SPICA_OPT_IN_BLOCK_TYPES).toEqual(types.filter((t) => SCHEMA.blocks[t]["x-opt-in"]));

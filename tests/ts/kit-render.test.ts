@@ -117,7 +117,7 @@ describe.skipIf(!existsSync(KIT_FILE))(
         'import type { ComponentType, ReactNode } from "react";',
       ]);
       expect(source).not.toContain("dangerouslySetInnerHTML={{ __html: chart");
-      expect(kit.SPICA_BLOCKS_REVISION).toBe("1.3");
+      expect(kit.SPICA_BLOCKS_REVISION).toBe("1.4");
     });
 
     it("accepts the schema's examples, as the Python side does", () => {

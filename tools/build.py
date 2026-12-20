@@ -59,6 +59,9 @@ def wheel(schema: dict) -> Path:
     }
     for kit in ("spica_blocks.py", "blocks.schema.json", "parity-cases.json", "spica-blocks.css"):
         files[f"spicablocks/v1/{kit}"] = (CONTRACT / kit).read_bytes()
+    for asset in ("spica-blocks-editor.js", "spica-blocks-editor.css"):
+        if (CONTRACT / asset).exists():
+            files[f"spicablocks/v1/static/{asset}"] = (CONTRACT / asset).read_bytes()
     info = f"spicablocks-{VERSION}.dist-info"
     files[f"{info}/licenses/LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files[f"{info}/METADATA"] = (
@@ -165,6 +168,7 @@ def blocks_react() -> Path:
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
     shutil.copyfile(CONTRACT / "SpicaBlocks.tsx", stage / "SpicaBlocks.tsx")
+    shutil.copyfile(CONTRACT / "SpicaBlocksEditor.tsx", stage / "SpicaBlocksEditor.tsx")
     shutil.copyfile(ROOT / "packages/blocks-react/index.ts", stage / "index.ts")
     config = (ROOT / "packages/blocks-react/tsconfig.build.json").read_text()
     config = config.replace("@STAGE@", str(stage)).replace("@OUT@", str(out))
@@ -174,25 +178,43 @@ def blocks_react() -> Path:
         raise SystemExit("node_modules missing: run `pnpm install --frozen-lockfile` first")
     subprocess.run([str(tsc), "-p", str(stage / "tsconfig.json")], check=True, cwd=ROOT)
     shutil.copyfile(CONTRACT / "spica-blocks.css", out / "spica-blocks.css")
+    shutil.copyfile(CONTRACT / "spica-blocks-editor.css", out / "spica-blocks-editor.css")
     shutil.copyfile(ROOT / "LICENSE", out / "LICENSE")
     (out / "package.json").write_text(
         _package_json(
             "@spicanet/blocks-react",
-            "Spica Blocks React renderer (server-rendering safe, no client JS, scoped sb-* CSS)",
+            "Spica Blocks React renderer and universal schema-driven CP block editor",
             {
                 "main": "./index.js",
                 "types": "./index.d.ts",
                 "exports": {
                     ".": {"types": "./index.d.ts", "import": "./index.js"},
                     "./spica-blocks.css": "./spica-blocks.css",
+                    "./spica-blocks-editor.css": "./spica-blocks-editor.css",
                 },
-                "files": ["index.js", "index.d.ts", "SpicaBlocks.js", "SpicaBlocks.d.ts", "spica-blocks.css"],
+                "files": [
+                    "index.js", "index.d.ts",
+                    "SpicaBlocks.js", "SpicaBlocks.d.ts",
+                    "SpicaBlocksEditor.js", "SpicaBlocksEditor.d.ts",
+                    "spica-blocks.css", "spica-blocks-editor.css",
+                ],
                 "sideEffects": ["*.css"],
                 "peerDependencies": {"react": ">=18"},
             },
         )
     )
     return _pack(out)
+
+
+def browser_assets() -> list[Path]:
+    out = DIST / "browser"
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for asset in ("spica-blocks-editor.js", "spica-blocks-editor.css"):
+        dest = out / asset
+        shutil.copyfile(CONTRACT / asset, dest)
+        paths.append(dest)
+    return paths
 
 
 def _pack(stage: Path) -> Path:
@@ -211,7 +233,7 @@ def main() -> None:
         print(f"contracts/v1 matches SOURCE.json (format v{schema['version']} revision {schema['revision']})")
         return
     shutil.rmtree(DIST, ignore_errors=True)
-    artifacts = [wheel(schema), blocks_core(schema), blocks_react()]
+    artifacts = [wheel(schema), blocks_core(schema), blocks_react(), *browser_assets()]
     lines = [f"{sha256(p.read_bytes())}  {p.relative_to(DIST)}" for p in sorted(artifacts)]
     (DIST / "SHA256SUMS").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

@@ -20,12 +20,12 @@ import unittest
 from pathlib import Path
 
 KIT_VERSION = 1
-KIT_REVISION = "1.3"
+KIT_REVISION = "1.4"
 EXPECTED_SHA256 = {
-    "blocks.schema.json": "d487661f52b68190c979c9ddddc3d9ec95a5cb4f304ca480497e1e14c5d4df24",
-    "spica_blocks.py": "b6df437fd7e81c1f3aba898147a2b4016c9b5cbd37f473b34aa2dbafa8853071",
-    "SpicaBlocks.tsx": "968513e6c9d3fc638a3b1f1032cb72a0dd3e7da86be78571baba4efc4af2793b",
-    "spica-blocks.css": "e5b1f627a73bdf91371f276bcc8b184ecc353657e7cc589ed79950892e8441d7",
+    "blocks.schema.json": "f5e6a32c51c1fbe9fd3a887a2fcd1ae0b9f08bcc96520417ed58e31a1ff91a9c",
+    "spica_blocks.py": "c26ec54a65109ff17eb7feb1d556351da2b16dbe51c8efd80eadd781921e41d8",
+    "SpicaBlocks.tsx": "a2ab775ffafa30a28920c5b45fa30976e61b67339ec859c29a413002a6d8618c",
+    "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
 }
 REQUIRED = ("blocks.schema.json", "spica_blocks.py")
 
@@ -87,7 +87,7 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.assertEqual(self.kit.VERSION, KIT_VERSION)
         self.assertEqual(self.kit.SCHEMA["version"], KIT_VERSION)
         self.assertEqual(self.kit.REVISION, KIT_REVISION)
-        self.assertEqual(self.kit.OPT_IN_TYPES, frozenset({"code", "chart", "diagram", "embed", "map"}))
+        self.assertEqual(self.kit.OPT_IN_TYPES, frozenset({"api_example", "artist_card", "chart", "code", "comparison_table", "course_summary", "curriculum", "destination_card", "diagram", "embed", "event_card", "event_schedule", "feature_grid", "itinerary", "job_card", "label_card", "lead_form_ref", "lineup", "live_metrics", "map", "mix_card", "offer_card", "opening_hours", "pricing_table", "product_card", "property_card", "provider_card", "release_card", "score_breakdown", "testimonial", "ticket_offer", "tracklist", "transport_option", "verdict", "version_availability"}))
         for name in self.kit.OPT_IN_TYPES:
             self.assertNotIn(name, self.kit.DEFAULT_BLOCK_TYPES)
             self.assertIn(name, self.kit.BLOCK_TYPES)
