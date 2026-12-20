@@ -1,11 +1,14 @@
 {
   "name": "spica-blocks",
   "version": 1,
-  "revision": "1.3",
-  "description": "Spica Blocks v1: the content block format shared by SpicaCMS, SpicaSEO and every connected site. A block is {id, type, version, data, settings} (SpicaCMS ContentBlock). 'data' follows the schema of its type below. x-origin says who fills a field: ai_generated (the writer, from the sources), derived (code: lookups, media, sources). x-format: html (sanitized markup), code (verbatim plain text, newlines and indentation kept, always escaped on render), entity-ref (an id the site's lookup returned, see x-lookup), dataset-ref (a data set of the site's own, see x-lookup; reserved, nothing fills it yet), image-id (a media id from POST /media), uri. x-aliases and x-fallback map an enum value that is not listed (after lower-casing) instead of refusing it. x-opt-in: the type is used only when a site lists it in x-block-types. revision: additive changes within version 1 (1.1 added code, 1.2 added chart and diagram, 1.3 added embed and map). minimum and maximum bound a number; a 'uri' is http(s) (the embed url is https only, checked against the provider registry).",
+  "revision": "1.4",
+  "description": "Spica Blocks v1: the content block format shared by SpicaCMS, SpicaSEO and every connected site. A block is {id, type, version, data, settings} (SpicaCMS ContentBlock). 'data' follows the schema of its type below. x-origin says who fills a field: ai_generated (the writer, from the sources), derived (code: lookups, media, sources). x-format: html (sanitized markup), code (verbatim plain text, newlines and indentation kept, always escaped on render), entity-ref (an id the site's lookup returned, see x-lookup), dataset-ref (a data set of the site's own, see x-lookup; reserved, nothing fills it yet), image-id (a media id from POST /media), uri. x-aliases and x-fallback map an enum value that is not listed (after lower-casing) instead of refusing it. x-opt-in: the type is used only when a site lists it in x-block-types. revision: additive changes within version 1 (1.1 added code, 1.2 added chart and diagram, 1.3 added embed and map). minimum and maximum bound a number; a 'uri' is http(s) (the embed url is https only, checked against the provider registry). Revision 1.4 added 43 fleet and SpicaCMS template-pack blocks across editorial, comparison, music_events, travel_local, and business_saas groups.",
   "envelope": {
     "type": "object",
-    "required": ["type", "data"],
+    "required": [
+      "type",
+      "data"
+    ],
     "properties": {
       "id": {
         "type": "string",
@@ -19,14 +22,33 @@
         "maxLength": 40,
         "x-origin": "ai_generated"
       },
-      "version": { "type": "integer", "enum": [1], "x-origin": "derived" },
-      "data": { "type": "object", "x-origin": "ai_generated" },
+      "version": {
+        "type": "integer",
+        "enum": [
+          1
+        ],
+        "x-origin": "derived"
+      },
+      "data": {
+        "type": "object",
+        "x-origin": "ai_generated"
+      },
       "settings": {
         "type": "object",
         "x-origin": "derived",
         "properties": {
-          "width": { "type": "string", "enum": ["content", "wide", "full"] },
-          "style": { "type": "string", "maxLength": 40 }
+          "width": {
+            "type": "string",
+            "enum": [
+              "content",
+              "wide",
+              "full"
+            ]
+          },
+          "style": {
+            "type": "string",
+            "maxLength": 40
+          }
         }
       }
     }
@@ -37,7 +59,9 @@
       "description": "Paragraphs of running text: <p>, <strong>, <em>, <a href>, <br>, and short <ul>/<ol> lists inside the text. No headings, no Markdown.",
       "data": {
         "type": "object",
-        "required": ["html"],
+        "required": [
+          "html"
+        ],
         "properties": {
           "html": {
             "type": "string",
@@ -57,7 +81,10 @@
       "description": "A section heading (level 2) or sub-heading (level 3 or 4). Plain text.",
       "data": {
         "type": "object",
-        "required": ["text", "level"],
+        "required": [
+          "text",
+          "level"
+        ],
         "properties": {
           "text": {
             "type": "string",
@@ -67,55 +94,86 @@
           },
           "level": {
             "type": "integer",
-            "enum": [2, 3, 4],
+            "enum": [
+              2,
+              3,
+              4
+            ],
             "x-origin": "ai_generated"
           }
         }
       },
-      "example": { "text": "What happened", "level": 2 }
+      "example": {
+        "text": "What happened",
+        "level": 2
+      }
     },
     "unordered_list": {
       "group": "core",
       "description": "A bulleted list of short plain-text points (no order).",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
             "minItems": 1,
             "maxItems": 50,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
           }
         }
       },
-      "example": { "items": ["Open daily", "Card payments only"] }
+      "example": {
+        "items": [
+          "Open daily",
+          "Card payments only"
+        ]
+      }
     },
     "ordered_list": {
       "group": "core",
       "description": "A numbered list of plain-text points where the order matters (ranking, sequence).",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
             "minItems": 1,
             "maxItems": 50,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
           }
         }
       },
-      "example": { "items": ["Book online", "Collect the ticket"] }
+      "example": {
+        "items": [
+          "Book online",
+          "Collect the ticket"
+        ]
+      }
     },
     "table": {
       "group": "core",
       "description": "A data table: a header row and rows of plain-text cells with the same number of cells. Only for data the sources state.",
       "data": {
         "type": "object",
-        "required": ["rows"],
+        "required": [
+          "rows"
+        ],
         "properties": {
           "caption": {
             "type": "string",
@@ -127,7 +185,10 @@
             "minItems": 1,
             "maxItems": 10,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "maxLength": 200 }
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
           },
           "rows": {
             "type": "array",
@@ -138,15 +199,26 @@
               "type": "array",
               "minItems": 1,
               "maxItems": 10,
-              "items": { "type": "string", "maxLength": 1000 }
+              "items": {
+                "type": "string",
+                "maxLength": 1000
+              }
             }
           }
         }
       },
       "example": {
         "caption": "Ferry times",
-        "header": ["From", "To"],
-        "rows": [["Sanur", "Nusa Penida"]]
+        "header": [
+          "From",
+          "To"
+        ],
+        "rows": [
+          [
+            "Sanur",
+            "Nusa Penida"
+          ]
+        ]
       }
     },
     "quote": {
@@ -154,7 +226,9 @@
       "description": "A verbatim quotation from one of the sources, with who said it (cite). Never paraphrased, never invented.",
       "data": {
         "type": "object",
-        "required": ["text"],
+        "required": [
+          "text"
+        ],
         "properties": {
           "text": {
             "type": "string",
@@ -179,11 +253,19 @@
       "description": "A highlighted box: tone 'tip' (practical advice), 'warning' (a risk or caveat), 'note' (context) or 'info'. Plain text.",
       "data": {
         "type": "object",
-        "required": ["tone", "body"],
+        "required": [
+          "tone",
+          "body"
+        ],
         "properties": {
           "tone": {
             "type": "string",
-            "enum": ["info", "tip", "warning", "note"],
+            "enum": [
+              "info",
+              "tip",
+              "warning",
+              "note"
+            ],
             "x-origin": "ai_generated"
           },
           "title": {
@@ -210,7 +292,9 @@
       "description": "Questions readers ask, each with a short plain-text answer the sources support.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -224,7 +308,10 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["question", "answer"],
+              "required": [
+                "question",
+                "answer"
+              ],
               "properties": {
                 "question": {
                   "type": "string",
@@ -242,7 +329,12 @@
         }
       },
       "example": {
-        "items": [{ "question": "Is it open?", "answer": "Yes, daily." }]
+        "items": [
+          {
+            "question": "Is it open?",
+            "answer": "Yes, daily."
+          }
+        ]
       }
     },
     "image": {
@@ -250,7 +342,9 @@
       "description": "A picture from the site's media library (media_id) or a public address (src), with alternative text.",
       "data": {
         "type": "object",
-        "required": ["alt"],
+        "required": [
+          "alt"
+        ],
         "properties": {
           "media_id": {
             "type": "string",
@@ -290,7 +384,10 @@
     "divider": {
       "group": "core",
       "description": "A thematic break between two parts of a long text.",
-      "data": { "type": "object", "properties": {} },
+      "data": {
+        "type": "object",
+        "properties": {}
+      },
       "example": {}
     },
     "code": {
@@ -299,7 +396,9 @@
       "description": "A code sample shown verbatim in a monospace box: a shell command, a config file or a short program. 'code' is plain text with its newlines and indentation (no HTML, no Markdown fences). Minimal and runnable-looking; placeholders such as <your-api-key> or environment variables instead of real secrets, tokens or passwords.",
       "data": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
           "code": {
             "type": "string",
@@ -405,7 +504,9 @@
       "description": "The pages the text is based on. Filled by SpicaSEO from the fetched sources, never by the writer.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -419,22 +520,35 @@
             "x-origin": "derived",
             "items": {
               "type": "object",
-              "required": ["url"],
+              "required": [
+                "url"
+              ],
               "properties": {
                 "url": {
                   "type": "string",
                   "maxLength": 2000,
                   "x-format": "uri"
                 },
-                "title": { "type": "string", "maxLength": 300 },
-                "publisher": { "type": "string", "maxLength": 200 }
+                "title": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "publisher": {
+                  "type": "string",
+                  "maxLength": 200
+                }
               }
             }
           }
         }
       },
       "example": {
-        "items": [{ "url": "https://example.org/story", "title": "The story" }]
+        "items": [
+          {
+            "url": "https://example.org/story",
+            "title": "The story"
+          }
+        ]
       }
     },
     "place_card": {
@@ -442,7 +556,9 @@
       "description": "A card for a place (venue, restaurant, beach, attraction) the site already lists. ref is an id from the site's place lookup; the text must be about that place.",
       "data": {
         "type": "object",
-        "required": ["ref"],
+        "required": [
+          "ref"
+        ],
         "properties": {
           "ref": {
             "type": "string",
@@ -475,14 +591,19 @@
           }
         }
       },
-      "example": { "ref": "example-place", "note": "The new location." }
+      "example": {
+        "ref": "example-place",
+        "note": "The new location."
+      }
     },
     "venue_card": {
       "group": "pack",
       "description": "A card for a venue (event location) the site already lists. ref is an id from the site's venue lookup.",
       "data": {
         "type": "object",
-        "required": ["ref"],
+        "required": [
+          "ref"
+        ],
         "properties": {
           "ref": {
             "type": "string",
@@ -515,14 +636,18 @@
           }
         }
       },
-      "example": { "ref": "example-venue" }
+      "example": {
+        "ref": "example-venue"
+      }
     },
     "location_card": {
       "group": "pack",
       "description": "A card for an area, town or district the site already lists. ref is an id from the site's location lookup.",
       "data": {
         "type": "object",
-        "required": ["ref"],
+        "required": [
+          "ref"
+        ],
         "properties": {
           "ref": {
             "type": "string",
@@ -555,14 +680,18 @@
           }
         }
       },
-      "example": { "ref": "example-area" }
+      "example": {
+        "ref": "example-area"
+      }
     },
     "step_by_step": {
       "group": "pack",
       "description": "Instructions a reader follows in order: each step has a short title and a plain-text explanation.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -576,10 +705,19 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["title"],
+              "required": [
+                "title"
+              ],
               "properties": {
-                "title": { "type": "string", "minLength": 1, "maxLength": 200 },
-                "text": { "type": "string", "maxLength": 2000 }
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
               }
             }
           }
@@ -587,7 +725,12 @@
       },
       "example": {
         "title": "How to get there",
-        "items": [{ "title": "Take the ferry", "text": "From Sanur." }]
+        "items": [
+          {
+            "title": "Take the ferry",
+            "text": "From Sanur."
+          }
+        ]
       }
     },
     "pros_cons": {
@@ -595,7 +738,10 @@
       "description": "Advantages and drawbacks side by side, each a short plain-text point the sources support.",
       "data": {
         "type": "object",
-        "required": ["pros", "cons"],
+        "required": [
+          "pros",
+          "cons"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -607,25 +753,42 @@
             "minItems": 1,
             "maxItems": 20,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
           },
           "cons": {
             "type": "array",
             "minItems": 1,
             "maxItems": 20,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
           }
         }
       },
-      "example": { "pros": ["Quiet"], "cons": ["Far from the centre"] }
+      "example": {
+        "pros": [
+          "Quiet"
+        ],
+        "cons": [
+          "Far from the centre"
+        ]
+      }
     },
     "fact_box": {
       "group": "pack",
       "description": "Key facts at a glance as label/value pairs (what, when, where, who). Only facts the sources state.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -639,10 +802,21 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["label", "value"],
+              "required": [
+                "label",
+                "value"
+              ],
               "properties": {
-                "label": { "type": "string", "minLength": 1, "maxLength": 120 },
-                "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
               }
             }
           }
@@ -650,7 +824,12 @@
       },
       "example": {
         "title": "At a glance",
-        "items": [{ "label": "Where", "value": "Sanur" }]
+        "items": [
+          {
+            "label": "Where",
+            "value": "Sanur"
+          }
+        ]
       }
     },
     "practical_information": {
@@ -658,7 +837,9 @@
       "description": "Practical details for a visit as label/value pairs (getting there, what to bring, booking). Only details the sources state.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -672,10 +853,21 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["label", "value"],
+              "required": [
+                "label",
+                "value"
+              ],
               "properties": {
-                "label": { "type": "string", "minLength": 1, "maxLength": 120 },
-                "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
               }
             }
           }
@@ -683,7 +875,10 @@
       },
       "example": {
         "items": [
-          { "label": "Getting there", "value": "Taxi from the airport." }
+          {
+            "label": "Getting there",
+            "value": "Taxi from the airport."
+          }
         ]
       }
     },
@@ -692,7 +887,9 @@
       "description": "Key takeaways: two to six one-sentence points that sum up the piece, placed near the top.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -704,18 +901,28 @@
             "minItems": 1,
             "maxItems": 10,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
           }
         }
       },
-      "example": { "items": ["The Batujimbar location closed."] }
+      "example": {
+        "items": [
+          "The Batujimbar location closed."
+        ]
+      }
     },
     "timeline": {
       "group": "pack",
       "description": "Dated events in order (a chronology): each entry has a date as the sources give it, a title and a short text.",
       "data": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -729,18 +936,37 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["date", "title"],
+              "required": [
+                "date",
+                "title"
+              ],
               "properties": {
-                "date": { "type": "string", "minLength": 1, "maxLength": 60 },
-                "title": { "type": "string", "minLength": 1, "maxLength": 200 },
-                "text": { "type": "string", "maxLength": 1000 }
+                "date": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
               }
             }
           }
         }
       },
       "example": {
-        "items": [{ "date": "2019", "title": "Opened in Batujimbar" }]
+        "items": [
+          {
+            "date": "2019",
+            "title": "Opened in Batujimbar"
+          }
+        ]
       }
     },
     "chart": {
@@ -768,7 +994,14 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["bar", "column", "line", "area", "pie", "donut"],
+            "enum": [
+              "bar",
+              "column",
+              "line",
+              "area",
+              "pie",
+              "donut"
+            ],
             "x-origin": "ai_generated"
           },
           "unit": {
@@ -782,7 +1015,11 @@
             "minItems": 2,
             "maxItems": 24,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
           },
           "series": {
             "type": "array",
@@ -791,19 +1028,31 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["name", "values"],
+              "required": [
+                "name",
+                "values"
+              ],
               "properties": {
-                "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
                 "values": {
                   "type": "array",
                   "minItems": 2,
                   "maxItems": 24,
-                  "items": { "type": "number" }
+                  "items": {
+                    "type": "number"
+                  }
                 }
               }
             }
           },
-          "stacked": { "type": "boolean", "x-origin": "ai_generated" },
+          "stacked": {
+            "type": "boolean",
+            "x-origin": "ai_generated"
+          },
           "x_label": {
             "type": "string",
             "maxLength": 40,
@@ -851,10 +1100,28 @@
         "title": "Share of households with broadband",
         "kind": "column",
         "unit": "%",
-        "categories": ["2022", "2023", "2024"],
+        "categories": [
+          "2022",
+          "2023",
+          "2024"
+        ],
         "series": [
-          { "name": "Urban", "values": [71, 74, 78] },
-          { "name": "Rural", "values": [48, 52, 55.5] }
+          {
+            "name": "Urban",
+            "values": [
+              71,
+              74,
+              78
+            ]
+          },
+          {
+            "name": "Rural",
+            "values": [
+              48,
+              52,
+              55.5
+            ]
+          }
         ],
         "x_label": "Year",
         "source_url": "https://example.org/broadband-report",
@@ -868,7 +1135,12 @@
       "description": "A diagram of how something works: flow (steps with arrows, no loops), cycle (a loop that returns to its start), hierarchy (a tree with one root), comparison (before and after pairs: each edge goes from one left node to one right node). Use it only when the structure itself is what the reader needs (a handshake, an agent loop, a route, a rotation) and prose or a list would not show it; most pieces need no diagram and a piece has at most one or two. Short labels in sentence case. A number, date or named product or company in a label must be stated by a source; the text around the diagram explains it.",
       "data": {
         "type": "object",
-        "required": ["title", "kind", "nodes", "edges"],
+        "required": [
+          "title",
+          "kind",
+          "nodes",
+          "edges"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -878,7 +1150,12 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["flow", "cycle", "hierarchy", "comparison"],
+            "enum": [
+              "flow",
+              "cycle",
+              "hierarchy",
+              "comparison"
+            ],
             "x-origin": "ai_generated"
           },
           "nodes": {
@@ -888,11 +1165,25 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["id", "label"],
+              "required": [
+                "id",
+                "label"
+              ],
               "properties": {
-                "id": { "type": "string", "minLength": 1, "maxLength": 40 },
-                "label": { "type": "string", "minLength": 1, "maxLength": 60 },
-                "note": { "type": "string", "maxLength": 80 }
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 80
+                }
               }
             }
           },
@@ -903,11 +1194,25 @@
             "x-origin": "ai_generated",
             "items": {
               "type": "object",
-              "required": ["from", "to"],
+              "required": [
+                "from",
+                "to"
+              ],
               "properties": {
-                "from": { "type": "string", "minLength": 1, "maxLength": 40 },
-                "to": { "type": "string", "minLength": 1, "maxLength": 40 },
-                "label": { "type": "string", "maxLength": 30 }
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 30
+                }
               }
             }
           },
@@ -916,7 +1221,11 @@
             "minItems": 2,
             "maxItems": 2,
             "x-origin": "ai_generated",
-            "items": { "type": "string", "minLength": 1, "maxLength": 30 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
           },
           "caption": {
             "type": "string",
@@ -929,13 +1238,31 @@
         "title": "How a client reaches a site through a VPN",
         "kind": "flow",
         "nodes": [
-          { "id": "client", "label": "Your device", "note": "Encrypts the traffic" },
-          { "id": "server", "label": "VPN server", "note": "Decrypts and forwards it" },
-          { "id": "site", "label": "Website" }
+          {
+            "id": "client",
+            "label": "Your device",
+            "note": "Encrypts the traffic"
+          },
+          {
+            "id": "server",
+            "label": "VPN server",
+            "note": "Decrypts and forwards it"
+          },
+          {
+            "id": "site",
+            "label": "Website"
+          }
         ],
         "edges": [
-          { "from": "client", "to": "server", "label": "encrypted" },
-          { "from": "server", "to": "site" }
+          {
+            "from": "client",
+            "to": "server",
+            "label": "encrypted"
+          },
+          {
+            "from": "server",
+            "to": "site"
+          }
         ],
         "caption": "The site sees the address of the server, not the device."
       }
@@ -946,18 +1273,58 @@
       "description": "One external video or audio player: a YouTube or Vimeo video, a Spotify, SoundCloud, Apple Music or Mixcloud track, album, playlist or show. The writer never types an address: it places a slot with the id of a candidate the code verified, and the code fills provider, url, title and the rest. Only the caption is written, one plain sentence of what the reader will find there, without claims the title does not support. Shown as a sandboxed player with a plain link to the resource.",
       "data": {
         "type": "object",
-        "required": ["provider", "url", "title"],
+        "required": [
+          "provider",
+          "url",
+          "title"
+        ],
         "properties": {
           "provider": {
             "type": "string",
-            "enum": ["youtube", "vimeo", "spotify", "soundcloud", "apple_music", "mixcloud"],
+            "enum": [
+              "youtube",
+              "vimeo",
+              "spotify",
+              "soundcloud",
+              "apple_music",
+              "mixcloud"
+            ],
             "x-origin": "derived"
           },
-          "url": { "type": "string", "minLength": 1, "maxLength": 500, "x-format": "uri", "x-origin": "derived" },
-          "title": { "type": "string", "minLength": 1, "maxLength": 200, "x-origin": "derived" },
-          "aspect": { "type": "string", "enum": ["16:9", "4:3", "1:1", "audio"], "x-origin": "derived" },
-          "start": { "type": "integer", "minimum": 0, "maximum": 359999, "x-origin": "derived" },
-          "caption": { "type": "string", "maxLength": 300, "x-origin": "ai_generated" }
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "audio"
+            ],
+            "x-origin": "derived"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359999,
+            "x-origin": "derived"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          }
         }
       },
       "example": {
@@ -974,13 +1341,42 @@
       "description": "A place on a map from coordinates the code found: a record of the site, a fetched page or a geocoder answer. The writer never types a coordinate: it places a slot with the id of a candidate the code verified, and the code fills lat, lng, label and the rest. Only the caption is written, one plain sentence about why the place matters to the text. Shown as an OpenStreetMap embed (or Google when asked) with links to OpenStreetMap, Google Maps and Apple Maps.",
       "data": {
         "type": "object",
-        "required": ["lat", "lng", "label"],
+        "required": [
+          "lat",
+          "lng",
+          "label"
+        ],
         "properties": {
-          "lat": { "type": "number", "minimum": -90, "maximum": 90, "x-origin": "derived" },
-          "lng": { "type": "number", "minimum": -180, "maximum": 180, "x-origin": "derived" },
-          "label": { "type": "string", "minLength": 1, "maxLength": 120, "x-origin": "ai_generated" },
-          "zoom": { "type": "integer", "minimum": 1, "maximum": 19, "default": 15, "x-origin": "derived" },
-          "address": { "type": "string", "maxLength": 200, "x-origin": "derived" },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "x-origin": "derived"
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "x-origin": "derived"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "x-origin": "ai_generated"
+          },
+          "zoom": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 19,
+            "default": 15,
+            "x-origin": "derived"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
           "markers": {
             "type": "array",
             "minItems": 1,
@@ -988,22 +1384,59 @@
             "x-origin": "derived",
             "items": {
               "type": "object",
-              "required": ["lat", "lng", "label"],
+              "required": [
+                "lat",
+                "lng",
+                "label"
+              ],
               "properties": {
-                "lat": { "type": "number", "minimum": -90, "maximum": 90 },
-                "lng": { "type": "number", "minimum": -180, "maximum": 180 },
-                "label": { "type": "string", "minLength": 1, "maxLength": 120 }
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
               }
             }
           },
-          "provider": { "type": "string", "enum": ["osm", "google"], "default": "osm", "x-origin": "derived" },
-          "source_kind": {
+          "provider": {
             "type": "string",
-            "enum": ["site_record", "source_page", "geocoder"],
+            "enum": [
+              "osm",
+              "google"
+            ],
+            "default": "osm",
             "x-origin": "derived"
           },
-          "source_url": { "type": "string", "maxLength": 500, "x-format": "uri", "x-origin": "derived" },
-          "caption": { "type": "string", "maxLength": 300, "x-origin": "ai_generated" }
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "site_record",
+              "source_page",
+              "geocoder"
+            ],
+            "x-origin": "derived"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 500,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          }
         }
       },
       "example": {
@@ -1015,6 +1448,2707 @@
         "provider": "osm",
         "source_kind": "site_record",
         "caption": "The beach the text starts from."
+      }
+    },
+    "gallery": {
+      "group": "editorial",
+      "description": "A responsive gallery of images with alt text and optional captions.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "masonry",
+              "strip"
+            ],
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "src",
+                "alt"
+              ],
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "x-format": "uri",
+                  "x-origin": "ai_generated"
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "x-origin": "ai_generated"
+                },
+                "caption": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 300,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Studio photos",
+        "layout": "grid",
+        "items": [
+          {
+            "src": "https://example.org/photo-1.jpg",
+            "alt": "Control room",
+            "caption": "Main desk"
+          }
+        ]
+      }
+    },
+    "video": {
+      "group": "editorial",
+      "description": "A hosted or direct video asset with caption and optional poster image.",
+      "data": {
+        "type": "object",
+        "required": [
+          "src"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "poster": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "duration": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Demo walkthrough",
+        "src": "https://example.org/demo.mp4",
+        "caption": "Quick product tour",
+        "duration": "2:15"
+      }
+    },
+    "audio": {
+      "group": "editorial",
+      "description": "An audio track or podcast episode with player source and optional duration.",
+      "data": {
+        "type": "object",
+        "required": [
+          "src",
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "artist": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "duration": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Episode 12: Live mastering",
+        "src": "https://example.org/ep12.mp3",
+        "artist": "Spica Radio",
+        "duration": "18:40"
+      }
+    },
+    "file_download": {
+      "group": "editorial",
+      "description": "A downloadable document or asset card with optional size and format label.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "file_format": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 30,
+            "x-origin": "ai_generated"
+          },
+          "file_size": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Press kit archive",
+        "url": "https://example.org/press-kit.pdf",
+        "file_format": "PDF",
+        "file_size": "4.2 MB"
+      }
+    },
+    "cta": {
+      "group": "editorial",
+      "description": "A clear call-to-action panel with headline, copy, and primary link button.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "neutral",
+              "subtle"
+            ],
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Try the live workspace",
+        "text": "Start free and inspect real coverage.",
+        "label": "Get started",
+        "url": "https://example.org/signup",
+        "tone": "primary"
+      }
+    },
+    "author_note": {
+      "group": "editorial",
+      "description": "An author bio or editorial note attributing authorship and context.",
+      "data": {
+        "type": "object",
+        "required": [
+          "name",
+          "text"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120,
+            "x-origin": "ai_generated"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "name": "Alex Morgan",
+        "role": "Editor",
+        "text": "Tested every provider independently over 30 days."
+      }
+    },
+    "related_content": {
+      "group": "editorial",
+      "description": "A curated list of related guides, articles, or internal resources.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "url"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "x-format": "uri",
+                  "x-origin": "ai_generated"
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 300,
+                  "x-origin": "ai_generated"
+                },
+                "tag": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Read next",
+        "items": [
+          {
+            "title": "Residential vs datacenter proxies",
+            "url": "https://example.org/guides/types",
+            "tag": "Guide"
+          }
+        ]
+      }
+    },
+    "disclosure": {
+      "group": "editorial",
+      "description": "An affiliate, sponsorship, or editorial independence disclosure notice.",
+      "data": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "affiliate",
+              "sponsored",
+              "editorial",
+              "ai_assisted"
+            ],
+            "x-origin": "ai_generated"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Affiliate disclosure",
+        "kind": "affiliate",
+        "text": "Some links may earn a commission at no extra cost to you."
+      }
+    },
+    "methodology_note": {
+      "group": "editorial",
+      "description": "A note describing how tests, benchmarks, or editorial reviews were conducted.",
+      "data": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "x-origin": "ai_generated"
+          },
+          "updated_at": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 60,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "How we test",
+        "text": "All latency checks run from three regions every 15 minutes.",
+        "updated_at": "2026-12"
+      }
+    },
+    "metric_grid": {
+      "group": "editorial",
+      "description": "A grid of headline KPI figures with labels and optional deltas.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "x-origin": "ai_generated"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "x-origin": "ai_generated"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 120,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Key figures",
+        "items": [
+          {
+            "label": "Uptime",
+            "value": "99.94%",
+            "note": "30-day average"
+          },
+          {
+            "label": "Median latency",
+            "value": "142 ms"
+          }
+        ]
+      }
+    },
+    "before_after": {
+      "group": "editorial",
+      "description": "A side-by-side comparison of before and after states.",
+      "data": {
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "before_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "before": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200,
+            "x-origin": "ai_generated"
+          },
+          "after_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "after": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Migration impact",
+        "before_label": "Before",
+        "before": "Manual sitemap pings once a month.",
+        "after_label": "After",
+        "after": "Automatic IndexNow & GSC submission on publish."
+      }
+    },
+    "live_update": {
+      "group": "editorial",
+      "description": "A timestamped live-blog or status update entry.",
+      "data": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "text"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "x-origin": "ai_generated"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "info",
+              "update",
+              "resolved",
+              "alert"
+            ],
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "timestamp": "2026-12-20 12:00 UTC",
+        "title": "Update",
+        "text": "Service restored across all regions.",
+        "status": "resolved"
+      }
+    },
+    "series_navigation": {
+      "group": "editorial",
+      "description": "Ordered links connecting multi-part guides or series.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "url"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "x-format": "uri",
+                  "x-origin": "ai_generated"
+                },
+                "current": {
+                  "type": "boolean",
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Series: Proxy basics",
+        "items": [
+          {
+            "title": "Part 1: Protocols",
+            "url": "https://example.org/part-1",
+            "current": true
+          },
+          {
+            "title": "Part 2: Rotation",
+            "url": "https://example.org/part-2"
+          }
+        ]
+      }
+    },
+    "provider_card": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "A live reference card for a reviewed provider or vendor (e.g. proxy or VPN).",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "provider",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "rating": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "derived"
+          },
+          "price": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-provider"
+      }
+    },
+    "live_metrics": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "Live operational or benchmark figures resolved from a site dataset reference.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "dataset",
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "as_of": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "derived"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "x-origin": "derived",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 100,
+                  "x-origin": "derived"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 80,
+                  "x-origin": "derived"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 120,
+                  "x-origin": "derived"
+                }
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "proxy-overview",
+        "title": "Live proxy figures"
+      }
+    },
+    "score_breakdown": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "Category-by-category review scoring with optional overall score.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "overall": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "scale": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 20,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "score"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "x-origin": "ai_generated"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "x-origin": "ai_generated"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Score breakdown",
+        "overall": "8.7",
+        "scale": "10",
+        "items": [
+          {
+            "label": "Speed",
+            "score": 9.1
+          },
+          {
+            "label": "Reliability",
+            "score": 8.4
+          }
+        ]
+      }
+    },
+    "verdict": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "A concise review verdict box with score, best-for line, and CTA link.",
+      "data": {
+        "type": "object",
+        "required": [
+          "summary"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "score": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "best_for": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-origin": "ai_generated"
+          },
+          "cta_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "cta_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Our verdict",
+        "score": "8.7 / 10",
+        "best_for": "High-concurrency scraping",
+        "summary": "Strong IP pool stability and predictable pricing."
+      }
+    },
+    "offer_card": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "A promotional offer or deal card with price, code, and affiliate-safe link.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120,
+            "x-origin": "ai_generated"
+          },
+          "price": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "discount": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "coupon": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "cta_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Annual Starter Plan",
+        "provider": "ExampleProxy",
+        "price": "$49/mo",
+        "discount": "20% off",
+        "cta_label": "View offer",
+        "url": "https://example.org/offer"
+      }
+    },
+    "comparison_table": {
+      "group": "comparison",
+      "x-opt-in": true,
+      "description": "A structured comparison table for providers, plans, or specs.",
+      "data": {
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "x-origin": "ai_generated"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 300,
+                "x-origin": "ai_generated"
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Plan comparison",
+        "columns": [
+          "Provider",
+          "Price",
+          "Locations"
+        ],
+        "rows": [
+          [
+            "Alpha",
+            "$45/mo",
+            "120+"
+          ],
+          [
+            "Beta",
+            "$60/mo",
+            "190+"
+          ]
+        ]
+      }
+    },
+    "release_card": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A live music release reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "release",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-release"
+      }
+    },
+    "artist_card": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A live artist profile reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "artist",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-artist"
+      }
+    },
+    "label_card": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A live record label reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "label",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-label"
+      }
+    },
+    "mix_card": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A live DJ mix or radio set reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "mix",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-mix"
+      }
+    },
+    "tracklist": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "An ordered tracklist for a release, album, or DJ mix.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 60,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "title"
+              ],
+              "properties": {
+                "position": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 20,
+                  "x-origin": "ai_generated"
+                },
+                "artist": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 160,
+                  "x-origin": "ai_generated"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "duration": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 20,
+                  "x-origin": "ai_generated"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 120,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Tracklist",
+        "items": [
+          {
+            "position": "01",
+            "artist": "Unit 4",
+            "title": "Night Sub",
+            "duration": "4:52"
+          }
+        ]
+      }
+    },
+    "event_card": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A live event or festival reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "event",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-event"
+      }
+    },
+    "lineup": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "An event or festival lineup grouped by optional stage or billing tier.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 80,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "x-origin": "ai_generated"
+                },
+                "stage": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 120,
+                  "x-origin": "ai_generated"
+                },
+                "time": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "x-format": "uri",
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Main stage lineup",
+        "items": [
+          {
+            "name": "DJ Nova",
+            "stage": "Room 1",
+            "time": "23:00"
+          }
+        ]
+      }
+    },
+    "event_schedule": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A chronological schedule of event sets, sessions, or stages.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 60,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "time",
+                "title"
+              ],
+              "properties": {
+                "time": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "location": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 120,
+                  "x-origin": "ai_generated"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Set times",
+        "items": [
+          {
+            "time": "22:00",
+            "title": "Doors & warm-up",
+            "location": "Main hall"
+          }
+        ]
+      }
+    },
+    "ticket_offer": {
+      "group": "music_events",
+      "x-opt-in": true,
+      "description": "A ticket tier or box-office callout with price and availability status.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "price": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "availability": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 60,
+            "x-origin": "ai_generated"
+          },
+          "date": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Early Bird Pass",
+        "price": "$25",
+        "availability": "On sale",
+        "label": "Buy tickets",
+        "url": "https://example.org/tickets"
+      }
+    },
+    "itinerary": {
+      "group": "travel_local",
+      "x-opt-in": true,
+      "description": "A multi-stop day-by-day or hour-by-hour travel itinerary.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "title"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 600,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Weekend in Ubud",
+        "items": [
+          {
+            "label": "Day 1",
+            "title": "Campuhan Ridge walk",
+            "text": "Start before 7 AM to beat the heat."
+          }
+        ]
+      }
+    },
+    "transport_option": {
+      "group": "travel_local",
+      "x-opt-in": true,
+      "description": "A practical transport option showing mode, duration, cost, and notes.",
+      "data": {
+        "type": "object",
+        "required": [
+          "mode",
+          "summary"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "duration": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "cost": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Airport transfer",
+        "mode": "Ferry + taxi",
+        "duration": "1h 20m",
+        "cost": "$18",
+        "summary": "Frequent daytime departures from the pier."
+      }
+    },
+    "opening_hours": {
+      "group": "travel_local",
+      "x-opt-in": true,
+      "description": "Structured weekly opening hours for a venue, shop, or service.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 14,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "day",
+                "hours"
+              ],
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "hours": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Opening hours",
+        "items": [
+          {
+            "day": "Mon–Fri",
+            "hours": "09:00–18:00"
+          },
+          {
+            "day": "Sat–Sun",
+            "hours": "10:00–16:00"
+          }
+        ]
+      }
+    },
+    "destination_card": {
+      "group": "travel_local",
+      "x-opt-in": true,
+      "description": "A live destination or island guide reference card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "x-format": "entity-ref",
+            "x-lookup": "destination",
+            "x-origin": "ai_generated"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "derived"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "derived"
+          },
+          "badge": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "derived"
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "derived"
+          }
+        }
+      },
+      "example": {
+        "ref": "example-destination"
+      }
+    },
+    "feature_grid": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A grid of product capabilities, benefits, or highlights.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "title"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 140,
+                  "x-origin": "ai_generated"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 400,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Platform features",
+        "items": [
+          {
+            "title": "Live previews",
+            "text": "Inspect changes before publishing."
+          }
+        ]
+      }
+    },
+    "testimonial": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A customer quote with attribution and optional company role.",
+      "data": {
+        "type": "object",
+        "required": [
+          "quote",
+          "author"
+        ],
+        "properties": {
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-origin": "ai_generated"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          },
+          "company": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "quote": "Cut our weekly publishing review time in half.",
+        "author": "Jordan Lee",
+        "role": "Head of Content",
+        "company": "Northstar"
+      }
+    },
+    "pricing_table": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A pricing tier grid with features, billing note, and optional CTA link.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "price"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "x-origin": "ai_generated"
+                },
+                "price": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 40,
+                  "x-origin": "ai_generated"
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 240,
+                  "x-origin": "ai_generated"
+                },
+                "features": {
+                  "type": "array",
+                  "maxItems": 15,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140,
+                    "x-origin": "ai_generated"
+                  }
+                },
+                "cta_label": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "cta_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "x-format": "uri",
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Plans",
+        "items": [
+          {
+            "name": "Starter",
+            "price": "$0",
+            "period": "/mo",
+            "features": [
+              "1 site",
+              "Core blocks"
+            ]
+          }
+        ]
+      }
+    },
+    "course_summary": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A structured summary card for a course or workshop.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 60,
+            "x-origin": "ai_generated"
+          },
+          "duration": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "format": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 800,
+            "x-origin": "ai_generated"
+          },
+          "cta_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "SEO Architecture Bootcamp",
+        "level": "Intermediate",
+        "duration": "6 weeks",
+        "format": "Cohort",
+        "summary": "Hands-on technical SEO and structured content."
+      }
+    },
+    "curriculum": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "An ordered syllabus of course modules or lessons.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "title"
+              ],
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 40,
+                  "x-origin": "ai_generated"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "x-origin": "ai_generated"
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 400,
+                  "x-origin": "ai_generated"
+                },
+                "duration": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 40,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Syllabus",
+        "items": [
+          {
+            "module": "Module 1",
+            "title": "Content modeling",
+            "duration": "45 min"
+          }
+        ]
+      }
+    },
+    "job_card": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A job opening card with role, location, compensation, and apply link.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "company": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          },
+          "salary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 100,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Senior Python Engineer",
+        "company": "Spicanet",
+        "location": "Remote",
+        "salary": "$120k–$150k",
+        "url": "https://example.org/jobs/1"
+      }
+    },
+    "property_card": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A real estate listing summary card.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "price": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "specs": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "2BR Villa near Chaweng",
+        "location": "Koh Samui",
+        "price": "$1,800/mo",
+        "specs": "2 bed · 2 bath · 140 m²",
+        "url": "https://example.org/listings/1"
+      }
+    },
+    "product_card": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A product or software item card with price, rating, and link.",
+      "data": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "vendor": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 140,
+            "x-origin": "ai_generated"
+          },
+          "price": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          },
+          "rating": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40,
+            "x-origin": "ai_generated"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 500,
+            "x-origin": "ai_generated"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-format": "uri",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "SpicaSEO Starter",
+        "vendor": "Spicanet",
+        "price": "$49/mo",
+        "summary": "Automated content and technical monitoring.",
+        "url": "https://example.org/product"
+      }
+    },
+    "lead_form_ref": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A placeholder referencing a site-owned lead or newsletter form.",
+      "data": {
+        "type": "object",
+        "required": [
+          "form_id"
+        ],
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "x-origin": "ai_generated"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400,
+            "x-origin": "ai_generated"
+          },
+          "submit_label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "form_id": "newsletter-weekly",
+        "title": "Join the weekly briefing",
+        "description": "One curated email every Monday.",
+        "submit_label": "Subscribe"
+      }
+    },
+    "api_example": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A paired API request and response example rendered verbatim as escaped code.",
+      "data": {
+        "type": "object",
+        "required": [
+          "endpoint",
+          "request"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
+            "x-origin": "ai_generated"
+          },
+          "endpoint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "x-origin": "ai_generated"
+          },
+          "request": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "x-format": "code",
+            "x-origin": "ai_generated"
+          },
+          "response": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000,
+            "x-format": "code",
+            "x-origin": "ai_generated"
+          }
+        }
+      },
+      "example": {
+        "title": "Health check",
+        "method": "GET",
+        "endpoint": "/api/v1/health",
+        "request": "curl https://example.org/api/v1/health",
+        "response": "{\"status\":\"ok\"}"
+      }
+    },
+    "version_availability": {
+      "group": "business_saas",
+      "x-opt-in": true,
+      "description": "A version/platform support matrix for documentation or SDK releases.",
+      "data": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200,
+            "x-origin": "ai_generated"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "x-origin": "ai_generated",
+            "items": {
+              "type": "object",
+              "required": [
+                "target",
+                "status"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "x-origin": "ai_generated"
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-origin": "ai_generated"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 160,
+                  "x-origin": "ai_generated"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "title": "Compatibility",
+        "items": [
+          {
+            "target": "Python 3.12+",
+            "status": "Supported"
+          },
+          {
+            "target": "React 18+",
+            "status": "Supported"
+          }
+        ]
       }
     }
   }

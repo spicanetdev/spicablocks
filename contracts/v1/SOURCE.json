@@ -3,14 +3,17 @@
   "path": "backend/contracts/spica_blocks/v1",
   "commit": "5359b0abfe68a6306fac54e8773874b1afecebd3",
   "format_version": 1,
-  "format_revision": "1.3",
-  "note": "Extracted unchanged (SB01). These six files are the single source contract; every package is generated from them.",
+  "format_revision": "1.4",
+  "note": "SpicaBlocks v1.4.0: 68 blocks (25 v1.3 preserved + 43 fleet/template blocks) + Universal CP Block Editor.",
   "sha256": {
-    "SpicaBlocks.tsx": "968513e6c9d3fc638a3b1f1032cb72a0dd3e7da86be78571baba4efc4af2793b",
-    "blocks.schema.json": "d487661f52b68190c979c9ddddc3d9ec95a5cb4f304ca480497e1e14c5d4df24",
+    "SpicaBlocks.tsx": "a2ab775ffafa30a28920c5b45fa30976e61b67339ec859c29a413002a6d8618c",
+    "SpicaBlocksEditor.tsx": "a5c3dd1eabfe24b699e2712b14151a015323018ed1c2da2e1c002d9834c264cd",
+    "blocks.schema.json": "f5e6a32c51c1fbe9fd3a887a2fcd1ae0b9f08bcc96520417ed58e31a1ff91a9c",
     "parity-cases.json": "3bf285fb06571948f6ce246d43d28e9d0557a27315206f376a57ed1bf4c6b9cb",
-    "spica-blocks.css": "e5b1f627a73bdf91371f276bcc8b184ecc353657e7cc589ed79950892e8441d7",
-    "spica_blocks.py": "b6df437fd7e81c1f3aba898147a2b4016c9b5cbd37f473b34aa2dbafa8853071",
-    "test_spica_blocks_kit.py": "4e1728757e4aebe5eeb04f75e973c8cf270bc64fae8ce25563db6cf47c7ac8e6"
+    "spica-blocks-editor.css": "fd876b4cb16b403dfba194b3447f0f8b2937bc4d1c78048e057c1a5527c224e8",
+    "spica-blocks-editor.js": "1d814bb9961777d74f9d6c573c71d24771c3705bd633b3110bc2c26c1f2c5ab9",
+    "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
+    "spica_blocks.py": "c26ec54a65109ff17eb7feb1d556351da2b16dbe51c8efd80eadd781921e41d8",
+    "test_spica_blocks_kit.py": "1665cf2bd518621dffe26c7eb998d5384ee12abc6a4b1ac4d7372ae57c228ab4"
   }
 }

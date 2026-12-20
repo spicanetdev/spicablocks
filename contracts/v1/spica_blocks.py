@@ -1389,6 +1389,20 @@ def render_block_html(block: dict, labels: dict | None = None, embeds: bool = Tr
             for i in data.get("items") or []
         )
         return f'<section class="sb-block sb-sources">{_title(data, "h2", labels["sources"])}<ol>{items}</ol></section>'
+    if kind == "live_metrics":
+        items = "".join(
+            f'<div class="sb-metric"><dt>{_e(i.get("label"))}</dt><dd>{_e(i.get("value"))}'
+            + (f'<span class="sb-metric__note">{_e(i["note"])}</span>' if i.get("note") else "")
+            + "</dd></div>"
+            for i in data.get("items") or []
+        )
+        meta = " · ".join(_e(x) for x in (data.get("source"), f'as of {data["as_of"]}' if data.get("as_of") else "") if x)
+        foot = f'<p class="sb-muted">{meta}</p>' if meta else ""
+        if not items:
+            if not (data.get("title") and _safe_href(data.get("url") or "")):
+                return ""
+            return f'<section class="sb-block sb-live-metrics">{_title(data)}{foot}</section>'
+        return f'<section class="sb-block sb-live-metrics">{_title(data)}<dl class="sb-metric-grid__list">{items}</dl>{foot}</section>'
     if kind in REF_LOOKUPS:
         return _card(block)
     if kind == "step_by_step":
@@ -1422,6 +1436,207 @@ def render_block_html(block: dict, labels: dict | None = None, embeds: bool = Tr
             for i in data.get("items") or []
         )
         return f'<section class="sb-block sb-timeline">{_title(data)}<ol>{items}</ol></section>'
+    # ---------------- Revision 1.4 fleet & template-pack blocks ----------------
+    if kind == "gallery":
+        layout = data.get("layout") if data.get("layout") in ("grid", "masonry", "strip") else "grid"
+        figs = "".join(
+            f'<figure class="sb-gallery__item"><img src="{_e(_safe_href(i.get("src") or ""))}" alt="{_e(i.get("alt"))}" loading="lazy">'
+            + (f"<figcaption>{_e(i['caption'])}</figcaption>" if i.get("caption") else "")
+            + "</figure>"
+            for i in data.get("items") or []
+            if _safe_href(i.get("src") or "")
+        )
+        return f'<section class="sb-block sb-gallery sb-gallery--{layout}">{_title(data)}<div class="sb-gallery__grid">{figs}</div></section>' if figs else ""
+    if kind == "video":
+        src = _safe_href(data.get("src") or "")
+        if not src:
+            return ""
+        poster = _safe_href(data.get("poster") or "")
+        pa = f' poster="{_e(poster)}"' if poster else ""
+        cap = " — ".join(_e(x) for x in (data.get("caption"), data.get("duration")) if x)
+        return f'<figure class="sb-block sb-video">{_title(data)}<video controls preload="metadata"{pa} src="{_e(src)}"></video>' + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>"
+    if kind == "audio":
+        src = _safe_href(data.get("src") or "")
+        if not src:
+            return ""
+        meta = " — ".join(_e(x) for x in (data.get("artist"), data.get("duration")) if x)
+        sub = f'<p class="sb-muted">{meta}</p>' if meta else ""
+        cap = f'<figcaption>{_e(data["caption"])}</figcaption>' if data.get("caption") else ""
+        return f'<figure class="sb-block sb-audio"><strong class="sb-card__title">{_e(data.get("title"))}</strong>{sub}<audio controls preload="metadata" src="{_e(src)}"></audio>{cap}</figure>'
+    if kind == "file_download":
+        url = _safe_href(data.get("url") or "")
+        if not url:
+            return ""
+        meta = " · ".join(_e(x) for x in (data.get("file_format"), data.get("file_size")) if x)
+        desc = f"<p>{_e(data['description'])}</p>" if data.get("description") else ""
+        return f'<aside class="sb-block sb-card sb-download"><a class="sb-card__title" href="{_e(url)}" rel="noopener">{_e(data.get("title"))}</a>{desc}' + (f'<p class="sb-muted">{meta}</p>' if meta else "") + "</aside>"
+    if kind == "cta":
+        url = _safe_href(data.get("url") or "")
+        if not url:
+            return ""
+        tone = data.get("tone") if data.get("tone") in ("primary", "neutral", "subtle") else "primary"
+        text = f"<p>{_e(data['text'])}</p>" if data.get("text") else ""
+        return f'<aside class="sb-block sb-cta sb-cta--{tone}"><h3>{_e(data.get("title"))}</h3>{text}<a class="sb-cta__btn" href="{_e(url)}">{_e(data.get("label"))}</a></aside>'
+    if kind == "author_note":
+        name_html = _e(data.get("name"))
+        url = _safe_href(data.get("url") or "")
+        if url:
+            name_html = f'<a href="{_e(url)}">{name_html}</a>'
+        role = f' <span class="sb-muted">· {_e(data["role"])}</span>' if data.get("role") else ""
+        return f'<aside class="sb-block sb-card sb-author-note"><p class="sb-card__title">{name_html}{role}</p><p>{_e(data.get("text"))}</p></aside>'
+    if kind in ("related_content", "series_navigation"):
+        cls = "sb-related" if kind == "related_content" else "sb-series"
+        tag = "ul" if kind == "related_content" else "ol"
+        rows = []
+        for i in data.get("items") or []:
+            u = _safe_href(i.get("url") or "")
+            if not u:
+                continue
+            cur = ' aria-current="page"' if i.get("current") else ""
+            tg = f' <span class="sb-badge">{_e(i["tag"])}</span>' if i.get("tag") else ""
+            sm = f'<p class="sb-muted">{_e(i["summary"])}</p>' if i.get("summary") else ""
+            rows.append(f'<li><a href="{_e(u)}"{cur}>{_e(i.get("title"))}</a>{tg}{sm}</li>')
+        return f'<nav class="sb-block {cls}">{_title(data)}<{tag}>{"".join(rows)}</{tag}></nav>' if rows else ""
+    if kind == "disclosure":
+        k = data.get("kind") if data.get("kind") in ("affiliate", "sponsored", "editorial", "ai_assisted") else "editorial"
+        return f'<aside class="sb-block sb-callout sb-callout--note sb-disclosure sb-disclosure--{k}">{_title(data, "h3")}<p>{_e(data.get("text"))}</p></aside>'
+    if kind == "methodology_note":
+        upd = f'<span class="sb-muted">Updated {_e(data["updated_at"])}</span>' if data.get("updated_at") else ""
+        u = _safe_href(data.get("url") or "")
+        lnk = f' <a href="{_e(u)}">Full methodology</a>' if u else ""
+        foot = f'<p class="sb-muted">{upd}{lnk}</p>' if (upd or lnk) else ""
+        return f'<aside class="sb-block sb-card sb-methodology">{_title(data, "h3")}<p>{_e(data.get("text"))}</p>{foot}</aside>'
+    if kind == "metric_grid":
+        items = "".join(
+            f'<div class="sb-metric"><dt>{_e(i.get("label"))}</dt><dd>{_e(i.get("value"))}'
+            + (f'<span class="sb-metric__note">{_e(i["note"])}</span>' if i.get("note") else "")
+            + "</dd></div>"
+            for i in data.get("items") or []
+        )
+        return f'<section class="sb-block sb-metric-grid">{_title(data)}<dl class="sb-metric-grid__list">{items}</dl></section>' if items else ""
+    if kind == "before_after":
+        bl = _e(data.get("before_label") or "Before")
+        al = _e(data.get("after_label") or "After")
+        return f'<section class="sb-block sb-before-after">{_title(data)}<div class="sb-before-after__grid"><div class="sb-card"><h4>{bl}</h4><p>{_e(data.get("before"))}</p></div><div class="sb-card"><h4>{al}</h4><p>{_e(data.get("after"))}</p></div></div></section>'
+    if kind == "live_update":
+        st = data.get("status") if data.get("status") in ("info", "update", "resolved", "alert") else "update"
+        return f'<aside class="sb-block sb-callout sb-live-update sb-live-update--{st}"><p class="sb-muted"><time>{_e(data.get("timestamp"))}</time> · {_e(st.upper())}</p>{_title(data, "h3")}<p>{_e(data.get("text"))}</p></aside>'
+    if kind == "score_breakdown":
+        overall = f'<p class="sb-score__overall"><strong>{_e(data["overall"])}</strong>' + (f' / {_e(data["scale"])}' if data.get("scale") else "") + "</p>" if data.get("overall") else ""
+        rows = "".join(
+            f'<li><span class="sb-score__label">{_e(i.get("label"))}</span> <strong>{_e(i.get("score"))}</strong>'
+            + (f'<span class="sb-muted"> — {_e(i["note"])}</span>' if i.get("note") else "")
+            + "</li>"
+            for i in data.get("items") or []
+        )
+        return f'<section class="sb-block sb-score">{_title(data)}{overall}<ul class="sb-score__list">{rows}</ul></section>' if rows else ""
+    if kind == "verdict":
+        sc = f'<span class="sb-badge">{_e(data["score"])}</span>' if data.get("score") else ""
+        bf = f'<p class="sb-muted">Best for: {_e(data["best_for"])}</p>' if data.get("best_for") else ""
+        u = _safe_href(data.get("cta_url") or "")
+        cta = f'<p><a class="sb-cta__btn" href="{_e(u)}">{_e(data.get("cta_label") or "Learn more")}</a></p>' if u else ""
+        return f'<aside class="sb-block sb-card sb-verdict">{_title(data, "h3")}{sc}{bf}<p>{_e(data.get("summary"))}</p>{cta}</aside>'
+    if kind in ("offer_card", "ticket_offer", "job_card", "property_card", "product_card"):
+        cls = "sb-" + kind.replace("_", "-")
+        u = _safe_href(data.get("url") or "")
+        title_html = f'<a class="sb-card__title" href="{_e(u)}">{_e(data.get("title"))}</a>' if u else f'<strong class="sb-card__title">{_e(data.get("title"))}</strong>'
+        bits = [data.get(k) for k in ("provider", "company", "vendor", "location", "price", "discount", "salary", "specs", "rating", "availability", "date", "coupon") if data.get(k)]
+        meta = f'<p class="sb-muted">{" · ".join(_e(b) for b in bits)}</p>' if bits else ""
+        summ = f"<p>{_e(data['summary'])}</p>" if data.get("summary") else ""
+        cta_txt = data.get("cta_label") or data.get("label") or ""
+        cta = f'<p><a class="sb-cta__btn" href="{_e(u)}">{_e(cta_txt)}</a></p>' if (u and cta_txt) else ""
+        return f'<aside class="sb-block sb-card {cls}">{title_html}{meta}{summ}{cta}</aside>'
+    if kind == "comparison_table":
+        cols = data.get("columns") or []
+        head = "<thead><tr>" + "".join(f'<th scope="col">{_e(c)}</th>' for c in cols) + "</tr></thead>"
+        body = "<tbody>" + "".join("<tr>" + "".join(f"<td>{_e(cell)}</td>" for cell in row) + "</tr>" for row in data.get("rows") or []) + "</tbody>"
+        cap = f"<caption>{_e(data['caption'])}</caption>" if data.get("caption") else ""
+        return f'<section class="sb-block sb-comparison">{_title(data)}<div class="sb-table-wrap"><table class="sb-table">{cap}{head}{body}</table></div></section>'
+    if kind == "tracklist":
+        items = "".join(
+            "<li>" + (f'<span class="sb-muted">{_e(i["position"])}.</span> ' if i.get("position") else "")
+            + (f'{_e(i["artist"])} — ' if i.get("artist") else "")
+            + f'<strong>{_e(i.get("title"))}</strong>'
+            + (f' <span class="sb-muted">({_e(i["duration"])})</span>' if i.get("duration") else "")
+            + (f' <span class="sb-muted">[{_e(i["label"])}]</span>' if i.get("label") else "")
+            + "</li>"
+            for i in data.get("items") or []
+        )
+        return f'<section class="sb-block sb-tracklist">{_title(data)}<ol>{items}</ol></section>' if items else ""
+    if kind == "lineup":
+        items = []
+        for i in data.get("items") or []:
+            u = _safe_href(i.get("url") or "")
+            name = f'<a href="{_e(u)}">{_e(i.get("name"))}</a>' if u else f'<strong>{_e(i.get("name"))}</strong>'
+            meta = " · ".join(_e(x) for x in (i.get("stage"), i.get("time")) if x)
+            items.append(f"<li>{name}" + (f' <span class="sb-muted">({meta})</span>' if meta else "") + "</li>")
+        return f'<section class="sb-block sb-lineup">{_title(data)}<ul>{"".join(items)}</ul></section>' if items else ""
+    if kind in ("event_schedule", "itinerary", "curriculum"):
+        cls = "sb-" + kind.replace("_", "-")
+        items = []
+        for i in data.get("items") or []:
+            lead = i.get("time") or i.get("label") or i.get("module") or ""
+            tail = i.get("location") or i.get("duration") or ""
+            body = i.get("text") or i.get("summary") or i.get("note") or ""
+            items.append(
+                "<li>" + (f'<span class="sb-muted">{_e(lead)}</span> ' if lead else "")
+                + f'<strong>{_e(i.get("title"))}</strong>'
+                + (f' <span class="sb-muted">({ _e(tail) })</span>' if tail else "")
+                + (f"<p>{_e(body)}</p>" if body else "")
+                + "</li>"
+            )
+        return f'<section class="sb-block {cls}">{_title(data)}<ol>{"".join(items)}</ol></section>' if items else ""
+    if kind == "transport_option":
+        bits = " · ".join(_e(x) for x in (data.get("mode"), data.get("duration"), data.get("cost")) if x)
+        u = _safe_href(data.get("url") or "")
+        lnk = f' <a href="{_e(u)}">Details</a>' if u else ""
+        return f'<aside class="sb-block sb-card sb-transport">{_title(data, "h3")}<p class="sb-muted">{bits}</p><p>{_e(data.get("summary"))}{lnk}</p></aside>'
+    if kind == "opening_hours":
+        rows = "".join(f'<div class="sb-pair"><dt>{_e(i.get("day"))}</dt><dd>{_e(i.get("hours"))}</dd></div>' for i in data.get("items") or [])
+        note = f'<p class="sb-muted">{_e(data["note"])}</p>' if data.get("note") else ""
+        return f'<aside class="sb-block sb-card sb-opening-hours">{_title(data, "h3")}<dl>{rows}</dl>{note}</aside>' if rows else ""
+    if kind == "feature_grid":
+        items = "".join(
+            f'<div class="sb-card"><h4>{_e(i.get("title"))}</h4>' + (f'<p>{_e(i["text"])}</p>' if i.get("text") else "") + "</div>"
+            for i in data.get("items") or []
+        )
+        return f'<section class="sb-block sb-feature-grid">{_title(data)}<div class="sb-feature-grid__list">{items}</div></section>' if items else ""
+    if kind == "testimonial":
+        attr = " — ".join(_e(x) for x in (data.get("author"), data.get("role"), data.get("company")) if x)
+        return f'<figure class="sb-block sb-quote sb-testimonial"><blockquote><p>{_e(data.get("quote"))}</p></blockquote><figcaption>{attr}</figcaption></figure>'
+    if kind == "pricing_table":
+        cards = []
+        for i in data.get("items") or []:
+            feats = "".join(f"<li>{_e(f)}</li>" for f in i.get("features") or [])
+            u = _safe_href(i.get("cta_url") or "")
+            cta = f'<a class="sb-cta__btn" href="{_e(u)}">{_e(i.get("cta_label") or "Select")}</a>' if u else ""
+            summ = f'<p class="sb-muted">{_e(i["summary"])}</p>' if i.get("summary") else ""
+            cards.append(
+                f'<div class="sb-card sb-pricing__tier"><h4>{_e(i.get("name"))}</h4>'
+                f'<p class="sb-pricing__price"><strong>{_e(i.get("price"))}</strong>'
+                + (f' <span class="sb-muted">{_e(i["period"])}</span>' if i.get("period") else "")
+                + f"</p>{summ}" + (f"<ul>{feats}</ul>" if feats else "") + f"{cta}</div>"
+            )
+        return f'<section class="sb-block sb-pricing">{_title(data)}<div class="sb-pricing__grid">{"".join(cards)}</div></section>' if cards else ""
+    if kind == "course_summary":
+        bits = " · ".join(_e(x) for x in (data.get("level"), data.get("duration"), data.get("format")) if x)
+        u = _safe_href(data.get("url") or "")
+        cta = f'<p><a class="sb-cta__btn" href="{_e(u)}">{_e(data.get("cta_label") or "View course")}</a></p>' if u else ""
+        summ = f"<p>{_e(data['summary'])}</p>" if data.get("summary") else ""
+        return f'<aside class="sb-block sb-card sb-course-summary"><strong class="sb-card__title">{_e(data.get("title"))}</strong>' + (f'<p class="sb-muted">{bits}</p>' if bits else "") + f"{summ}{cta}</aside>"
+    if kind == "lead_form_ref":
+        desc = f"<p>{_e(data['description'])}</p>" if data.get("description") else ""
+        return f'<aside class="sb-block sb-card sb-lead-form-ref" data-form-id="{_e(data.get("form_id"))}">{_title(data, "h3")}{desc}<p class="sb-muted">Form: {_e(data.get("form_id"))}</p></aside>'
+    if kind == "api_example":
+        method = _e(data.get("method") or "GET")
+        resp = f'<pre><code>{_e(data["response"])}</code></pre>' if data.get("response") else ""
+        return f'<section class="sb-block sb-code sb-api-example">{_title(data, "h3")}<p><strong>{method}</strong> <code>{_e(data.get("endpoint"))}</code></p><pre><code>{_e(data.get("request"))}</code></pre>{resp}</section>'
+    if kind == "version_availability":
+        rows = "".join(
+            f'<tr><td>{_e(i.get("target"))}</td><td>{_e(i.get("status"))}</td><td>{_e(i.get("note") or "")}</td></tr>'
+            for i in data.get("items") or []
+        )
+        return f'<section class="sb-block sb-version-availability">{_title(data)}<div class="sb-table-wrap"><table class="sb-table"><tbody>{rows}</tbody></table></div></section>' if rows else ""
     return ""
 
 
