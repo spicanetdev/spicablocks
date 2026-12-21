@@ -20,11 +20,11 @@ import unittest
 from pathlib import Path
 
 KIT_VERSION = 1
-KIT_REVISION = "1.4"
+KIT_REVISION = "1.5"
 EXPECTED_SHA256 = {
-    "blocks.schema.json": "f5e6a32c51c1fbe9fd3a887a2fcd1ae0b9f08bcc96520417ed58e31a1ff91a9c",
-    "spica_blocks.py": "c26ec54a65109ff17eb7feb1d556351da2b16dbe51c8efd80eadd781921e41d8",
-    "SpicaBlocks.tsx": "a2ab775ffafa30a28920c5b45fa30976e61b67339ec859c29a413002a6d8618c",
+    "blocks.schema.json": "073f0d7e72fd85d79f844eed63e5fdd04d6f7628f694cf3f39b61cc9c1420386",
+    "spica_blocks.py": "eb9525d4e67d4f0fc39bc55b16bea016b789d83cc466305bea69ee91275e92b1",
+    "SpicaBlocks.tsx": "bc716b0140a776290d90f45e37801d971c3fcd0f62cb107c95aa477c3b681fe7",
     "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
 }
 REQUIRED = ("blocks.schema.json", "spica_blocks.py")
@@ -880,6 +880,60 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.kit.set_path(copy, ("data", "note"), "Translated")
         self.assertEqual(copy["data"]["note"], "Translated")
         self.assertEqual(self.kit.word_count("<p>three little words</p>"), 3)
+
+
+
+
+    def test_media_ref_picture_and_signed_url_rejection(self):
+        good = {
+            "type": "image",
+            "data": {
+                "alt": "Coastal bay",
+                "caption": "Morning view",
+                "media_ref": {
+                    "asset_id": "6f6f0c18-1c3a-4c36-9f64-1a2c3d4e5f60",
+                    "provider": "spicamedia",
+                    "url": "https://media.spicanet.net/v1/public/x/r1/w1200.webp",
+                    "variants": [
+                        {"w": 400, "url": "https://media.spicanet.net/v1/public/x/r1/w400.webp", "format": "webp"},
+                        {"w": 1200, "url": "https://media.spicanet.net/v1/public/x/r1/w1200.avif", "format": "avif"},
+                    ],
+                    "width": 1600,
+                    "height": 1067,
+                    "focal_point": {"x": 0.5, "y": 0.4},
+                    "alt": "Calm coastal bay",
+                    "attribution": {
+                        "text": "Photo by Jane, CC BY 4.0.",
+                        "author": "Jane",
+                        "license": "CC BY 4.0",
+                        "source_url": "https://example.org/photo/1",
+                    },
+                    "ai_generated": False,
+                },
+            },
+        }
+        block, errors = self.kit.validate_block(good)
+        self.assertEqual(errors, [])
+        html = self.kit.render_block_html(block)
+        self.assertIn("<picture>", html)
+        self.assertIn('type="image/avif"', html)
+        self.assertIn('type="image/webp"', html)
+        self.assertIn("object-position: 50.0% 40.0%", html)
+        self.assertIn("Photo by Jane, CC BY 4.0.", html)
+
+        bad_signed = {
+            "type": "image",
+            "data": {
+                "alt": "Signed",
+                "media_ref": {
+                    "asset_id": "x",
+                    "url": "https://cdn.example.com/a.webp?X-Amz-Signature=deadbeef&X-Amz-Expires=300",
+                },
+            },
+        }
+        b2, errs2 = self.kit.validate_block(bad_signed)
+        self.assertIsNone(b2)
+        self.assertEqual(errs2[0]["code"], "signed_url_forbidden")
 
 
 if __name__ == "__main__":

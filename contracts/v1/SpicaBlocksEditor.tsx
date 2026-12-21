@@ -48,6 +48,7 @@ export interface SpicaBlocksEditorProps {
   schema: SpicaBlocksSchema;
   allowedTypes?: string[];
   lookupEntity?: (refType: string, query: string) => Promise<SpicaEntityOption[]>;
+  onPickMedia?: (blockIndex: number) => Promise<Record<string, unknown> | null>;
   components?: SpicaBlockComponents;
   labels?: Partial<SpicaBlockLabels>;
   readOnly?: boolean;

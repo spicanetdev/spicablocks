@@ -84,7 +84,16 @@ _NOT_TEXT = {
     "ref",
     "url",
     "src",
+    "image_url",
     "media_id",
+    "asset_id",
+    "provider",
+    "variants",
+    "focal_point",
+    "attribution",
+    "author",
+    "license",
+    "ai_generated",
     "tone",
     "level",
     "language",
@@ -917,6 +926,44 @@ def _embed_errors(data: dict) -> list[dict]:
     return []
 
 
+_SIGNED_URL_PARAMS = frozenset(
+    {"x-amz-signature", "x-amz-expires", "signature", "expires", "sig", "token", "exp"}
+)
+
+
+def _is_expiring_signed_url(url: str) -> bool:
+    from urllib.parse import parse_qs, urlparse
+
+    try:
+        parsed = urlparse(url)
+        keys = {k.lower() for k in parse_qs(parsed.query).keys()}
+    except ValueError:
+        return False
+    return bool(keys & _SIGNED_URL_PARAMS)
+
+
+def _media_ref_errors(data: dict) -> list[dict]:
+    ref = data.get("media_ref")
+    if not isinstance(ref, dict):
+        return []
+    urls: list[tuple[str, str]] = []
+    if isinstance(ref.get("url"), str) and ref["url"]:
+        urls.append(("/data/media_ref/url", ref["url"]))
+    for i, var in enumerate(ref.get("variants") or []):
+        if isinstance(var, dict) and isinstance(var.get("url"), str) and var["url"]:
+            urls.append((f"/data/media_ref/variants/{i}/url", var["url"]))
+    for path, u in urls:
+        if _is_expiring_signed_url(u):
+            return [
+                _err(
+                    path,
+                    "signed_url_forbidden",
+                    "Persisted media_ref must not contain expiring signed URLs.",
+                )
+            ]
+    return []
+
+
 def _extra_checks(kind: str, data: dict) -> list[dict]:
     if kind == "embed":
         return _embed_errors(data)
@@ -935,8 +982,12 @@ def _extra_checks(kind: str, data: dict) -> list[dict]:
                         "Every row has as many cells as the header.",
                     )
                 ]
-    if kind == "image" and not (data.get("media_id") or data.get("src")):
-        return [_err("/data", "missing_required", "An image needs media_id or src.")]
+    if kind == "image" and not (data.get("media_id") or data.get("src") or data.get("media_ref")):
+        return [_err("/data", "missing_required", "An image needs media_id, src, or media_ref.")]
+    if data.get("media_ref") is not None:
+        mref_errs = _media_ref_errors(data)
+        if mref_errs:
+            return mref_errs
     return []
 
 
@@ -1352,6 +1403,45 @@ def render_block_html(block: dict, labels: dict | None = None, embeds: bool = Tr
             f'<section class="sb-block sb-faq">{_title(data, "h2", labels["faq"])}{items}</section>'
         )
     if kind == "image":
+        ref = data.get("media_ref")
+        if isinstance(ref, dict) and (ref.get("url") or ref.get("variants")):
+            variants = [v for v in (ref.get("variants") or []) if isinstance(v, dict) and v.get("url")]
+            avif_srcset = ", ".join(
+                f"{_e(v['url'])} {int(v['w'])}w" for v in variants if v.get("format") == "avif" and v.get("w")
+            )
+            webp_srcset = ", ".join(
+                f"{_e(v['url'])} {int(v['w'])}w" for v in variants if v.get("format") == "webp" and v.get("w")
+            )
+            sources_html = ""
+            if avif_srcset:
+                sources_html += f'<source type="image/avif" srcset="{avif_srcset}">'
+            if webp_srcset:
+                sources_html += f'<source type="image/webp" srcset="{webp_srcset}">'
+            img_src = ref.get("url") or variants[0]["url"]
+            alt_text = ref.get("alt") or data.get("alt") or ""
+            fp = ref.get("focal_point") or {}
+            pos_style = ""
+            if isinstance(fp.get("x"), int | float) and isinstance(fp.get("y"), int | float):
+                pos_style = f' style="object-position: {round(float(fp["x"]) * 100, 1)}% {round(float(fp["y"]) * 100, 1)}%"'
+            attr = ref.get("attribution") if isinstance(ref.get("attribution"), dict) else None
+            cap_parts = []
+            if data.get("caption"):
+                cap_parts.append(_e(data["caption"]))
+            if attr and attr.get("text"):
+                if attr.get("source_url"):
+                    cap_parts.append(
+                        f'<a href="{_e(attr["source_url"])}" rel="nofollow noopener">{_e(attr["text"])}</a>'
+                    )
+                else:
+                    cap_parts.append(_e(attr["text"]))
+            elif data.get("credit"):
+                cap_parts.append(_e(data["credit"]))
+            cap = f"<figcaption>{' — '.join(cap_parts)}</figcaption>" if cap_parts else ""
+            return (
+                f'<figure class="sb-block sb-image"><picture>{sources_html}'
+                f'<img src="{_e(img_src)}" alt="{_e(alt_text)}" loading="lazy"{pos_style}>'
+                f"</picture>{cap}</figure>"
+            )
         if not data.get("src"):
             return ""  # a media id is resolved by the site's own renderer
         caption = " — ".join(_e(x) for x in (data.get("caption"), data.get("credit")) if x)

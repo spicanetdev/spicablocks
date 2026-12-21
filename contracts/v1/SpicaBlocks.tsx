@@ -58,7 +58,7 @@ export interface SpicaBlockLabels {
 export type SpicaBlockComponents = Partial<Record<string, ComponentType<SpicaBlockProps>>>;
 
 export const SPICA_BLOCKS_VERSION = 1;
-export const SPICA_BLOCKS_REVISION = "1.4";
+export const SPICA_BLOCKS_REVISION = "1.5";
 
 const DEFAULT_LABELS: Required<SpicaBlockLabels> = {
   faq: "Questions and answers",
@@ -2078,6 +2078,70 @@ const DEFAULTS: Record<string, ComponentType<SpicaBlockProps>> = {
     );
   },
   image: ({ block }) => {
+    const mediaRef =
+      typeof block.data.media_ref === "object" && block.data.media_ref !== null
+        ? (block.data.media_ref as Record<string, unknown>)
+        : null;
+    if (mediaRef) {
+      const variants = records(mediaRef.variants).filter((v) => safeUrl(v.url));
+      const avif = variants
+        .filter((v) => str(v.format) === "avif" && typeof v.w === "number")
+        .map((v) => `${safeUrl(v.url)} ${v.w}w`)
+        .join(", ");
+      const webp = variants
+        .filter((v) => str(v.format) === "webp" && typeof v.w === "number")
+        .map((v) => `${safeUrl(v.url)} ${v.w}w`)
+        .join(", ");
+      const refSrc = safeUrl(mediaRef.url) || (variants[0] ? safeUrl(variants[0].url) : "");
+      if (refSrc) {
+        const fp =
+          typeof mediaRef.focal_point === "object" && mediaRef.focal_point !== null
+            ? (mediaRef.focal_point as Record<string, unknown>)
+            : null;
+        const objectPosition =
+          fp && typeof fp.x === "number" && typeof fp.y === "number"
+            ? `${(fp.x * 100).toFixed(1)}% ${(fp.y * 100).toFixed(1)}%`
+            : undefined;
+        const alt = str(mediaRef.alt) || str(block.data.alt);
+        const attr =
+          typeof mediaRef.attribution === "object" && mediaRef.attribution !== null
+            ? (mediaRef.attribution as Record<string, unknown>)
+            : null;
+        const attrText = attr ? str(attr.text) : "";
+        const attrUrl = attr ? safeUrl(attr.source_url) : "";
+        const captionText = str(block.data.caption);
+        return (
+          <figure className="sb-block sb-image">
+            <picture>
+              {avif ? <source type="image/avif" srcSet={avif} /> : null}
+              {webp ? <source type="image/webp" srcSet={webp} /> : null}
+              {/* eslint-disable-next-line @next/next/no-img-element -- the kit stays framework-neutral */}
+              <img
+                src={refSrc}
+                alt={alt}
+                loading="lazy"
+                style={objectPosition ? { objectPosition } : undefined}
+              />
+            </picture>
+            {captionText || attrText ? (
+              <figcaption>
+                {captionText}
+                {captionText && attrText ? " — " : null}
+                {attrText ? (
+                  attrUrl ? (
+                    <a href={attrUrl} rel="nofollow noopener">
+                      {attrText}
+                    </a>
+                  ) : (
+                    attrText
+                  )
+                ) : null}
+              </figcaption>
+            ) : null}
+          </figure>
+        );
+      }
+    }
     const src = safeUrl(block.data.src);
     if (!src) return null; // a media id is resolved by the site's own image component
     const caption = [str(block.data.caption), str(block.data.credit)].filter(Boolean).join(" — ");
