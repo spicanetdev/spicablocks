@@ -41,3 +41,12 @@ Migrate one consumer at a time, in this order: SpicaSEO → Bagus Bali → Spica
 ## Never
 - Do not fetch the kit at runtime, or download packages during the application's runtime.
 - Do not copy a new vendored kit into a repository once a certified package release exists.
+
+## The editor in other languages
+
+The block editor is written in English. `editor-texts.json` (in the npm package, the wheel and `dist/browser`) lists every text it can show: buttons, and the names of blocks, groups, fields and choices. Add the list to the project's texts for SpicaTranslate and give the translations to the editor:
+
+- React: `<SpicaBlocksEditor texts={{ "Add block": "Block hinzufügen" }} … />`.
+- Django templates: a JSON script with the id `spica-blocks-texts` on the page (or another id in `data-texts-script`).
+
+A text without a translation stays in English. The content of the blocks is translated separately, as content of the page.

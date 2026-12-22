@@ -2,7 +2,7 @@
 
 ## Versions
 - **Format:** `version` 1, `revision` "1.3", set in `blocks.schema.json`.
-- **Package SemVer:** package major.minor equals the format revision. Patch releases are for packaging fixes only; the kit is unchanged.
+- **Package SemVer:** package major.minor equals the format revision. Patch releases never change the content format or its renderers: they are for packaging and for the block editor.
 
 ## Artifacts (`python3 tools/build.py`)
 - `dist/python/spicablocks-<v>-py3-none-any.whl`

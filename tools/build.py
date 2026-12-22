@@ -27,6 +27,7 @@ BUILD = ROOT / "build"
 DIST = ROOT / "dist"
 VERSION = (ROOT / "VERSION").read_text().strip()
 KIT_FILES = ("blocks.schema.json", "spica_blocks.py", "SpicaBlocks.tsx", "spica-blocks.css", "parity-cases.json")
+EDITOR_ASSETS = ("spica-blocks-editor.js", "spica-blocks-editor.css", "editor-texts.json")
 EPOCH = (1980, 1, 1, 0, 0, 0)
 
 
@@ -59,7 +60,7 @@ def wheel(schema: dict) -> Path:
     }
     for kit in ("spica_blocks.py", "blocks.schema.json", "parity-cases.json", "spica-blocks.css"):
         files[f"spicablocks/v1/{kit}"] = (CONTRACT / kit).read_bytes()
-    for asset in ("spica-blocks-editor.js", "spica-blocks-editor.css"):
+    for asset in EDITOR_ASSETS:
         if (CONTRACT / asset).exists():
             files[f"spicablocks/v1/static/{asset}"] = (CONTRACT / asset).read_bytes()
     info = f"spicablocks-{VERSION}.dist-info"
@@ -179,6 +180,7 @@ def blocks_react() -> Path:
     subprocess.run([str(tsc), "-p", str(stage / "tsconfig.json")], check=True, cwd=ROOT)
     shutil.copyfile(CONTRACT / "spica-blocks.css", out / "spica-blocks.css")
     shutil.copyfile(CONTRACT / "spica-blocks-editor.css", out / "spica-blocks-editor.css")
+    shutil.copyfile(CONTRACT / "editor-texts.json", out / "editor-texts.json")
     shutil.copyfile(ROOT / "LICENSE", out / "LICENSE")
     (out / "package.json").write_text(
         _package_json(
@@ -191,12 +193,13 @@ def blocks_react() -> Path:
                     ".": {"types": "./index.d.ts", "import": "./index.js"},
                     "./spica-blocks.css": "./spica-blocks.css",
                     "./spica-blocks-editor.css": "./spica-blocks-editor.css",
+                    "./editor-texts.json": "./editor-texts.json",
                 },
                 "files": [
                     "index.js", "index.d.ts",
                     "SpicaBlocks.js", "SpicaBlocks.d.ts",
                     "SpicaBlocksEditor.js", "SpicaBlocksEditor.d.ts",
-                    "spica-blocks.css", "spica-blocks-editor.css",
+                    "spica-blocks.css", "spica-blocks-editor.css", "editor-texts.json",
                 ],
                 "sideEffects": ["*.css"],
                 "peerDependencies": {"react": ">=18"},
@@ -210,7 +213,7 @@ def browser_assets() -> list[Path]:
     out = DIST / "browser"
     out.mkdir(parents=True, exist_ok=True)
     paths = []
-    for asset in ("spica-blocks-editor.js", "spica-blocks-editor.css"):
+    for asset in EDITOR_ASSETS:
         dest = out / asset
         shutil.copyfile(CONTRACT / asset, dest)
         paths.append(dest)
