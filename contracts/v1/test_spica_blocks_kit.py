@@ -16,16 +16,18 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import unittest
+from html import unescape
 from pathlib import Path
 
 KIT_VERSION = 1
 KIT_REVISION = "1.5"
 EXPECTED_SHA256 = {
     "blocks.schema.json": "073f0d7e72fd85d79f844eed63e5fdd04d6f7628f694cf3f39b61cc9c1420386",
-    "spica_blocks.py": "eb9525d4e67d4f0fc39bc55b16bea016b789d83cc466305bea69ee91275e92b1",
-    "SpicaBlocks.tsx": "bc716b0140a776290d90f45e37801d971c3fcd0f62cb107c95aa477c3b681fe7",
-    "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
+    "spica_blocks.py": "2c4ca1fced1d72e7ea9225d6b1745d9533112fab5b782813b98711ce1325441e",
+    "SpicaBlocks.tsx": "c03f1f78b3d198fd22bdb5a6e5e523ca739771fa0102e38e3ad4a8192340e931",
+    "spica-blocks.css": "463504283528c0d5b65fdcafbabd233a9304f14de1200e44a0b521b02f2f4878",
 }
 REQUIRED = ("blocks.schema.json", "spica_blocks.py")
 
@@ -595,8 +597,16 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.assertTrue(
             html.startswith(
                 '<figure class="sb-block sb-embed sb-embed--youtube sb-embed--16-9">'
-                '<div class="sb-embed__frame"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"'
+                '<div class="sb-embed__frame"><iframe srcdoc="&lt;!doctype html&gt;'
             )
+        )
+        # nothing is asked from the provider until the visitor follows the one link inside the frame
+        self.assertNotIn("<iframe src=", html)
+        self.assertEqual(
+            self._cover_link(html), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"
+        )
+        self.assertIn(
+            '<p class="sb-embed__note">Press to load it from YouTube, which can then set cookies.</p>', html
         )
         for part in (
             'title="A &quot;title&quot; &amp; more"',
@@ -623,12 +633,26 @@ class SpicaBlocksKitTests(unittest.TestCase):
             self.kit.render_block_html(block, {"embedOpen": "Ouvrir sur {provider}"}),
         )
 
+    def _cover_link(self, html):
+        """The address behind the frame: what the browser reads from its `srcdoc`."""
+        page = unescape(re.search(r'<iframe srcdoc="([^"]*)"', html).group(1))
+        links = re.findall(r'<a href="([^"]*)" referrerpolicy="strict-origin-when-cross-origin">', page)
+        self.assertEqual((len(links), page.count("<a "), page.count("<script")), (1, 1, 0))
+        return unescape(links[0])
+
+    def test_the_title_cannot_leave_the_page_in_the_frame(self):
+        block, _ = self.kit.validate_block(self._embed())
+        block["data"]["title"] = '"><script>alert(1)</script>'
+        page = unescape(re.search(r'<iframe srcdoc="([^"]*)"', self.kit.render_block_html(block)).group(1))
+        self.assertIn("&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;</a>", page)
+        self.assertNotIn("<script", page)
+
     def test_embed_player_address_comes_from_the_registry_not_the_data(self):
         block, _ = self.kit.validate_block(
             self._embed(provider="spotify", url="https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x", aspect="audio")
         )
         html = self.kit.render_block_html(block)
-        self.assertIn('src="https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT"', html)
+        self.assertEqual(self._cover_link(html), "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT")
         self.assertNotIn("si=x", html.split("</iframe>")[0])
         self.assertIn("sb-embed--spotify sb-embed--audio", html)
         # an aspect the data names wins, a missing one comes from the registry
@@ -730,9 +754,11 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.assertEqual(block["data"]["label"], "Sanur & Co")
         self.assertEqual((block["data"]["provider"], block["data"]["zoom"]), ("osm", 15))
         html = self.kit.render_block_html(block)
-        self.assertTrue(html.startswith('<figure class="sb-block sb-map sb-map--osm"><div class="sb-map__frame"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox='))
+        self.assertTrue(html.startswith('<figure class="sb-block sb-map sb-map--osm"><div class="sb-map__frame"><iframe srcdoc="&lt;!doctype html&gt;'))
+        self.assertTrue(self._cover_link(html).startswith("https://www.openstreetmap.org/export/embed.html?bbox="))
+        self.assertTrue(self._cover_link(html).endswith("&marker=-8.6573,115.2166"))
+        self.assertIn('<p class="sb-map__note">Press to load it from OpenStreetMap, which', html)
         for part in (
-            "&amp;marker=-8.6573,115.2166",
             'sandbox="allow-scripts allow-same-origin allow-popups"',
             'loading="lazy"',
             '<strong>Sanur &amp; Co</strong> <span class="sb-map__address">Jl. Danau Tamblingan, Sanur, Bali</span>',
@@ -750,7 +776,7 @@ class SpicaBlocksKitTests(unittest.TestCase):
         google, _ = self.kit.validate_block(self._map(provider="google", zoom=12))
         html = self.kit.render_block_html(google)
         self.assertIn("sb-map--google", html)
-        self.assertIn('src="https://www.google.com/maps?q=-8.6573,115.2166&amp;z=12&amp;output=embed"', html)
+        self.assertEqual(self._cover_link(html), "https://www.google.com/maps?q=-8.6573,115.2166&z=12&output=embed")
         many, _ = self.kit.validate_block(
             self._map(markers=[{"lat": -8.7, "lng": 115.2, "label": "Café <Bar>"}, {"lat": -8.6, "lng": 115.3, "label": "Pier"}])
         )

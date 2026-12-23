@@ -746,6 +746,8 @@
   width: 100%;
 }
 
+.sb-blocks .sb-embed__note,
+.sb-blocks .sb-map__note,
 .sb-blocks .sb-embed__link,
 .sb-blocks .sb-map__place,
 .sb-blocks .sb-map__links,

@@ -26,6 +26,7 @@ import { SpicaBlocks } from "@spicanet/blocks-react";
 ```
 - The renderer is a plain server component: no hooks, no client JavaScript, no data fetching.
 - Theme it with the `--sb-*` CSS variables. Keep the `sb-*` classes.
+- A player (`embed`) or a map is loaded from its provider only after the visitor presses it. Until then the frame holds a small page of ours with one link, so nothing is sent to the provider and it also works without JavaScript. The label `embedNote` says who the provider is: translate it with the other labels.
 - `@spicanet/blocks-core` gives the registry and types (`SPICA_BLOCK_TYPES`, `SpicaBlockType`, `isSpicaBlockType`) without React.
 
 ## Moving from a vendored kit copy (SB02)

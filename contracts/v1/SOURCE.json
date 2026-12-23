@@ -4,17 +4,17 @@
   "commit": "5359b0abfe68a6306fac54e8773874b1afecebd3",
   "format_version": 1,
   "format_revision": "1.5",
-  "note": "SpicaBlocks v1.5.2: the block editor shows and edits pictures (address, SpicaMedia reference, the site's library) and the fields of blocks without a reference (embed, map, source list). Format, schema and renderers are those of v1.5.0.",
+  "note": "SpicaBlocks v1.5.3: a player or a map is loaded from its provider only after the visitor presses it (a small page of our own in the frame, no JavaScript needed; new label embedNote). Format and schema are those of v1.5.0.",
   "sha256": {
-    "SpicaBlocks.tsx": "bc716b0140a776290d90f45e37801d971c3fcd0f62cb107c95aa477c3b681fe7",
+    "SpicaBlocks.tsx": "c03f1f78b3d198fd22bdb5a6e5e523ca739771fa0102e38e3ad4a8192340e931",
     "SpicaBlocksEditor.tsx": "88fda336cf3f66f69cbae3be1e6232e701d3501bebedb3413d61d045645160a8",
     "blocks.schema.json": "073f0d7e72fd85d79f844eed63e5fdd04d6f7628f694cf3f39b61cc9c1420386",
     "editor-texts.json": "802772bd9063ae566bdf77a0093b26d8d4f4dc699b2dce8478c041457afb0a17",
-    "parity-cases.json": "3bf285fb06571948f6ce246d43d28e9d0557a27315206f376a57ed1bf4c6b9cb",
+    "parity-cases.json": "a23ef539bf48dcab31be2e8f4c4779c49988dfd0ca5fefc333852e09c9d60015",
     "spica-blocks-editor.css": "d676d0ed4ade9e3e65a53a0627704ac755154a9034f91d50068e3aa45090c9ef",
     "spica-blocks-editor.js": "92cb59ac5cfc66b794415ead22adc11385b99b0f62af2a460090fcaf7b5a7427",
-    "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
-    "spica_blocks.py": "eb9525d4e67d4f0fc39bc55b16bea016b789d83cc466305bea69ee91275e92b1",
-    "test_spica_blocks_kit.py": "991def2cb9f2b90ecf8800473c651c51ae5f43883ddef84b6f05d9b89b31211c"
+    "spica-blocks.css": "463504283528c0d5b65fdcafbabd233a9304f14de1200e44a0b521b02f2f4878",
+    "spica_blocks.py": "2c4ca1fced1d72e7ea9225d6b1745d9533112fab5b782813b98711ce1325441e",
+    "test_spica_blocks_kit.py": "ea4cd20f17c9b84c5158edbfd07d828a651425ddaa374c267d7f8cb05ae8ac4a"
   }
 }

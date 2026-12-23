@@ -48,6 +48,8 @@ export interface SpicaBlockLabels {
   chartAsOf?: string;
   /** Link text under a player; `{provider}` is replaced by the provider's name. */
   embedOpen?: string;
+  /** Under a player or a map that is not loaded yet. `{provider}` is replaced. */
+  embedNote?: string;
   mapOsm?: string;
   mapGoogle?: string;
   mapApple?: string;
@@ -70,6 +72,7 @@ const DEFAULT_LABELS: Required<SpicaBlockLabels> = {
   chartSource: "Source",
   chartAsOf: "as of",
   embedOpen: "Open on {provider}",
+  embedNote: "Press to load it from {provider}, which can then set cookies.",
   mapOsm: "OpenStreetMap",
   mapGoogle: "Google Maps",
   mapApple: "Apple Maps",
@@ -1595,6 +1598,13 @@ const EMBED_SANDBOX = "allow-scripts allow-same-origin allow-presentation allow-
 const EMBED_ALLOW = "encrypted-media; fullscreen; picture-in-picture";
 const MAP_SANDBOX = "allow-scripts allow-same-origin allow-popups";
 const REFERRER_POLICY = "strict-origin-when-cross-origin";
+const MAP_NAMES = { osm: "OpenStreetMap", google: "Google Maps" };
+const COVER_STYLE =
+  "html{height:100%}body{align-items:center;background:#16181d;display:flex;height:100%;justify-content:center;margin:0}a{align-items:center;color:#fff;display:flex;flex-direction:column;font:600 16px/1.35 system-ui,sans-serif;gap:12px;justify-content:center;min-height:100%;padding:16px;box-sizing:border-box;text-align:center;text-decoration:none;width:100%}a:focus-visible{outline:3px solid #fff;outline-offset:-6px}svg{fill:currentColor;height:44px;width:44px}";
+const COVER_ICONS = {
+  embed: "M8 5v14l11-7z",
+  map: "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+};
 const MAX_MARKERS = 10;
 const DEFAULT_ZOOM = 15;
 const MAX_START = 359999;
@@ -1867,20 +1877,32 @@ export function spicaMapLinks(
   };
 }
 
+/**
+ * What the frame holds until the visitor presses it: our own small page with one link to the player. Nothing is asked
+ * from the provider before that, and it works without JavaScript.
+ */
+function coverPage(src: string, title: string, kind: "embed" | "map"): string {
+  const safe = (value: string) =>
+    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  return `<!doctype html><meta charset="utf-8"><title>${safe(title)}</title><style>${COVER_STYLE}</style><a href="${safe(src)}" referrerpolicy="${REFERRER_POLICY}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COVER_ICONS[kind]}"/></svg>${safe(title)}</a>`;
+}
+
 function EmbedBlock({ block, labels }: SpicaBlockProps) {
   const data = block.data;
   const parsed = parseSpicaEmbed(data.url, data.start);
   const title = str(data.title);
   if (!parsed || !title || parsed.provider !== data.provider) return null; // never an address off the allowlist
   const aspect = EMBED_ASPECTS.includes(str(data.aspect)) ? str(data.aspect) : parsed.aspect;
-  const open = (labels.embedOpen ?? DEFAULT_LABELS.embedOpen).replace("{provider}", SPICA_EMBED_PROVIDERS[parsed.provider]);
+  const name = SPICA_EMBED_PROVIDERS[parsed.provider];
+  const open = (labels.embedOpen ?? DEFAULT_LABELS.embedOpen).replace("{provider}", name);
+  const note = (labels.embedNote ?? DEFAULT_LABELS.embedNote).replace("{provider}", name);
   return (
     <figure
       className={`sb-block sb-embed sb-embed--${parsed.provider} sb-embed--${aspect.replace(":", "-")}`}
     >
       <div className="sb-embed__frame">
         <iframe
-          src={parsed.embed_src}
+          srcDoc={coverPage(parsed.embed_src, title, "embed")}
           title={title}
           loading="lazy"
           sandbox={EMBED_SANDBOX}
@@ -1888,6 +1910,7 @@ function EmbedBlock({ block, labels }: SpicaBlockProps) {
           allow={EMBED_ALLOW}
         />
       </div>
+      <p className="sb-embed__note">{note}</p>
       <p className="sb-embed__link">
         <a href={str(data.url)} rel="nofollow noopener" target="_blank">
           {open}
@@ -1908,12 +1931,13 @@ function MapBlock({ block, labels }: SpicaBlockProps) {
     .slice(0, MAX_MARKERS)
     .filter((marker) => isPoint(marker.lat, marker.lng));
   const label = str(data.label);
+  const note = (labels.embedNote ?? DEFAULT_LABELS.embedNote).replace("{provider}", MAP_NAMES[provider]);
   return (
     <figure className={`sb-block sb-map sb-map--${provider}`}>
       {src ? (
         <div className="sb-map__frame">
           <iframe
-            src={src}
+            srcDoc={coverPage(src, label, "map")}
             title={label}
             loading="lazy"
             sandbox={MAP_SANDBOX}
@@ -1921,6 +1945,7 @@ function MapBlock({ block, labels }: SpicaBlockProps) {
           />
         </div>
       ) : null}
+      {src ? <p className="sb-map__note">{note}</p> : null}
       <p className="sb-map__place">
         <strong>{label}</strong>
         {str(data.address) ? (

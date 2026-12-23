@@ -562,10 +562,9 @@ describe.skipIf(!existsSync(KIT_FILE))(
       expect(cases.render.length).toBeGreaterThan(8);
       for (const c of cases.render) {
         // React 19 writes the attribute as referrerPolicy; HTML does not care about the case.
-        const html = inner(render(c.block)).replace(
-          / referrerPolicy=/g,
-          " referrerpolicy=",
-        );
+        const html = inner(render(c.block))
+          .replace(/ referrerPolicy=/g, " referrerpolicy=")
+          .replace(/ srcDoc=/g, " srcdoc=");
         expect(html, JSON.stringify(c.block.data)).toBe(c.html);
       }
     });

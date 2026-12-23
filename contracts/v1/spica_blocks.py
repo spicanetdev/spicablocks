@@ -74,6 +74,7 @@ DEFAULT_LABELS = {
     "chartSource": "Source",
     "chartAsOf": "as of",
     "embedOpen": "Open on {provider}",
+    "embedNote": "Press to load it from {provider}, which can then set cookies.",
     "mapOsm": "OpenStreetMap",
     "mapGoogle": "Google Maps",
     "mapApple": "Apple Maps",
@@ -1291,10 +1292,36 @@ def _diagram_html(data: dict) -> str:
     )
 
 
+MAP_NAMES = {"osm": "OpenStreetMap", "google": "Google Maps"}
+COVER_STYLE = (
+    "html{height:100%}body{align-items:center;background:#16181d;display:flex;height:100%;justify-content:center;margin:0}a{align-items:center;color:#fff;display:flex;flex-direction:column;font:600 16px/1.35 system-ui,sans-serif;gap:12px;justify-content:center;min-height:100%;padding:16px;box-sizing:border-box;text-align:center;text-decoration:none;width:100%}a:focus-visible{outline:3px solid #fff;outline-offset:-6px}"
+    "svg{fill:currentColor;height:44px;width:44px}"
+)
+COVER_ICONS = {
+    "embed": "M8 5v14l11-7z",
+    "map": "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+}
+
+
+def _cover_page(src: str, title: str, kind: str) -> str:
+    """What the frame holds until the visitor presses it: our own small page with one link to the player. Nothing is
+    asked from the provider before that, and it works without JavaScript."""
+    return (
+        f'<!doctype html><meta charset="utf-8"><title>{_e(title)}</title><style>{COVER_STYLE}</style>'
+        f'<a href="{_e(src)}" referrerpolicy="{REFERRER_POLICY}"><svg viewBox="0 0 24 24" aria-hidden="true">'
+        f'<path d="{COVER_ICONS[kind]}"/></svg>{_e(title)}</a>'
+    )
+
+
+def _note(labels: dict, provider: str, cls: str) -> str:
+    return f'<p class="{cls}">{_e(str(labels["embedNote"]).replace("{provider}", provider))}</p>'
+
+
 def _frame(src: str, title: str, sandbox: str, allow: str = "") -> str:
     allowed = f' allow="{allow}"' if allow else ""
+    kind = "embed" if allow else "map"
     return (
-        f'<div class="sb-{"embed" if allow else "map"}__frame"><iframe src="{_e(src)}" title="{_e(title)}" '
+        f'<div class="sb-{kind}__frame"><iframe srcdoc="{_e(_cover_page(src, title, kind))}" title="{_e(title)}" '
         f'loading="lazy" sandbox="{sandbox}" referrerpolicy="{REFERRER_POLICY}"{allowed}></iframe></div>'
     )
 
@@ -1315,6 +1342,7 @@ def _embed_html(data: dict, labels: dict, embeds: bool) -> str:
     return (
         f'<figure class="{cls} sb-embed--{aspect.replace(":", "-")}">'
         + _frame(parsed["embed_src"], data.get("title"), EMBED_SANDBOX, EMBED_ALLOW)
+        + _note(labels, name, "sb-embed__note")
         + f'<p class="sb-embed__link">{href}{_e(open_label)}</a></p>{caption}</figure>'
     )
 
@@ -1342,7 +1370,10 @@ def _map_html(data: dict, labels: dict, embeds: bool) -> str:
         for key, name in (("osm", "mapOsm"), ("google", "mapGoogle"), ("apple", "mapApple"))
     )
     caption = f"<figcaption>{_e(data['caption'])}</figcaption>" if data.get("caption") else ""
-    frame = _frame(map_embed_src({**data, "provider": provider}) or "", data.get("label"), MAP_SANDBOX) if embeds else ""
+    src = map_embed_src({**data, "provider": provider}) if embeds else None
+    frame = ""
+    if src:
+        frame = _frame(src, data.get("label"), MAP_SANDBOX) + _note(labels, MAP_NAMES[provider], "sb-map__note")
     return (
         f'<figure class="sb-block sb-map sb-map--{provider}">{frame}<p class="sb-map__place">{place}</p>{pins}'
         f'<ul class="sb-map__links">{anchors}</ul>{caption}</figure>'
