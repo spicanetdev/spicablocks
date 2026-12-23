@@ -48,6 +48,7 @@ export interface SpicaBlocksEditorProps {
   schema: SpicaBlocksSchema;
   allowedTypes?: string[];
   lookupEntity?: (refType: string, query: string) => Promise<SpicaEntityOption[]>;
+  /** The site's media library: the chosen picture, {media_id, src} or {media_ref}, or null. */
   onPickMedia?: (blockIndex: number) => Promise<Record<string, unknown> | null>;
   components?: SpicaBlockComponents;
   labels?: Partial<SpicaBlockLabels>;
@@ -81,8 +82,98 @@ function clone<T>(value: T): T {
 }
 
 function defaultForSpec(type: string, spec: SpicaSchemaBlockSpec): SpicaBlock {
-  const data = spec.example ? clone(spec.example) : {};
+  const data = type === "image" ? { alt: "" } : spec.example ? clone(spec.example) : {};
   return { id: makeBlockId(type), type, version: 1, data, settings: { width: "content" } };
+}
+
+/** Code fills the derived fields of a card from its ref. Without a ref nobody else fills them, so a person does. */
+function isEditable(props: Record<string, SpicaSchemaProperty>, key: string): boolean {
+  return props[key]["x-origin"] !== "derived" || !(props.ref || key.endsWith("_ref"));
+}
+
+function mediaReference(text: string): Record<string, unknown> | null {
+  try {
+    const value = JSON.parse(text);
+    // The whole answer of SpicaMedia is fine too: the reference is one of its fields.
+    const ref = value?.spicablocks_media_ref ?? value;
+    return typeof ref?.asset_id === "string" && typeof ref.url === "string" ? ref : null;
+  } catch {
+    return null;
+  }
+}
+
+function PictureInput({
+  data,
+  readOnly,
+  onPick,
+  onChange,
+}: {
+  data: Record<string, unknown>;
+  readOnly?: boolean;
+  onPick?: () => Promise<Record<string, unknown> | null>;
+  onChange: (next: Record<string, unknown>) => void;
+}) {
+  const t = useContext(Texts);
+  const address = String((data.media_ref as { url?: string } | undefined)?.url || data.src || "");
+  // Text that is not a reference yet stays in the field and changes nothing.
+  const [draft, setDraft] = useState<string | null>(null);
+  const [broken, setBroken] = useState("");
+
+  function put(picture: Record<string, unknown>) {
+    const { media_id: _id, src: _src, media_ref: _ref, ...rest } = data;
+    onChange({ ...rest, ...picture });
+  }
+
+  function type(text: string) {
+    const value = text.trim();
+    const ref = value.startsWith("{") ? mediaReference(value) : null;
+    if (value.startsWith("{") && !ref) {
+      setDraft(text);
+      return;
+    }
+    setDraft(null);
+    put(ref ? { media_ref: ref } : value ? { src: value } : {});
+  }
+
+  const shown = /^(https?:\/\/|\/(?!\/))/.test(address) && broken !== address;
+  let note = "";
+  if (draft !== null) note = t("This is not a SpicaMedia reference.");
+  else if (address && broken === address) note = t("The picture cannot be shown here.");
+  else if (!address && !data.media_id) note = t("No picture chosen yet.");
+
+  return (
+    <div className="sbe-field">
+      <label>{`${t("Picture")} *`}</label>
+      {shown ? <img className="sbe-picture" src={address} alt="" onError={() => setBroken(address)} /> : null}
+      <div className="sbe-row">
+        <input
+          className="sbe-input"
+          style={{ flex: 1 }}
+          value={draft ?? address}
+          readOnly={readOnly}
+          placeholder={t("Address or SpicaMedia reference")}
+          onChange={(e) => type(e.target.value)}
+        />
+        {onPick && !readOnly ? (
+          <button
+            type="button"
+            className="sbe-btn"
+            onClick={async () => {
+              const picture = await onPick();
+              if (!picture) return;
+              setDraft(null);
+              put(picture);
+            }}
+          >
+            {t("Choose picture")}
+          </button>
+        ) : null}
+      </div>
+      <p className="sbe-muted" role="status">
+        {note}
+      </p>
+    </div>
+  );
 }
 
 function EntityRefInput({
@@ -385,6 +476,7 @@ export function SpicaBlocksEditor({
   schema,
   allowedTypes,
   lookupEntity,
+  onPickMedia,
   components,
   labels,
   texts,
@@ -562,8 +654,17 @@ export function SpicaBlocksEditor({
                         />
                       ) : (
                         <>
+                          {block.type === "image" ? (
+                            <PictureInput
+                              data={block.data || {}}
+                              readOnly={readOnly}
+                              onPick={onPickMedia ? () => onPickMedia(index) : undefined}
+                              onChange={(data) => updateAt(index, { ...block, data })}
+                            />
+                          ) : null}
                           {Object.entries(props)
-                            .filter(([, p]) => p["x-origin"] !== "derived")
+                            .filter(([key]) => isEditable(props, key))
+                            .filter(([key]) => block.type !== "image" || (key !== "media_id" && key !== "src"))
                             .map(([key, prop]) => (
                               <FieldInput
                                 key={key}

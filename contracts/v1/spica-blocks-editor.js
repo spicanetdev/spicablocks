@@ -9,6 +9,9 @@
  *        data-allowed-types="rich_text,heading,provider_card,..."
  *        data-lookup-url="/cp/content/spica-blocks/lookup/{ref_type}/"></div>
  *
+ * Pictures: an address or a pasted SpicaMedia reference works everywhere. A panel with its own media library
+ * passes onPickMedia(blockIndex) to mount(): a promise of the picture, {media_id, src} or {media_ref}, or null.
+ *
  * Another language: a JSON script with the id "spica-blocks-texts" (or data-texts-script) that maps
  * the English texts to translations. editor-texts.json lists every text.
  */
@@ -52,6 +55,28 @@
   function parseJsonSafe(raw, fallback) {
     if (!raw || !String(raw).trim()) return fallback;
     try { return JSON.parse(raw); } catch (_e) { return fallback; }
+  }
+
+  /** Code fills the derived fields of a card from its ref. Without a ref nobody else fills them, so a person does. */
+  function isEditable(props, key) {
+    return props[key]["x-origin"] !== "derived" || !(props.ref || /_ref$/.test(key));
+  }
+
+  function mediaReference(text) {
+    var value = parseJsonSafe(text, null);
+    // The whole answer of SpicaMedia is fine too: the reference is one of its fields.
+    var ref = value && (value.spicablocks_media_ref || value);
+    return ref && typeof ref.asset_id === "string" && typeof ref.url === "string" ? ref : null;
+  }
+
+  function pictureAddress(data) {
+    var ref = data.media_ref;
+    return String((ref && ref.url) || data.src || "");
+  }
+
+  function setPicture(data, picture) {
+    ["media_id", "src", "media_ref"].forEach(function (key) { delete data[key]; });
+    Object.keys(picture || {}).forEach(function (key) { data[key] = picture[key]; });
   }
 
   function mount(container, options) {
@@ -242,6 +267,61 @@
       return wrap;
     }
 
+    function renderPicture(block, idx) {
+      var data = block.data = block.data || {};
+      var wrap = el("div", { class: "sbe-field" });
+      var image = el("img", { class: "sbe-picture", alt: "" });
+      var note = el("p", { class: "sbe-muted", role: "status" });
+
+      function show(text) {
+        var address = pictureAddress(data);
+        var known = /^(https?:\/\/|\/(?!\/))/.test(address);
+        image.hidden = !known;
+        if (known) image.src = address;
+        else image.removeAttribute("src");
+        note.textContent = text || (address || data.media_id ? "" : t("No picture chosen yet."));
+      }
+
+      image.addEventListener("error", function () {
+        if (!image.getAttribute("src")) return;
+        image.hidden = true;
+        note.textContent = t("The picture cannot be shown here.");
+      });
+
+      var input = el("input", { class: "sbe-input", value: pictureAddress(data), placeholder: t("Address or SpicaMedia reference") });
+      input.style.flex = "1";
+      input.addEventListener("input", function () {
+        var text = input.value.trim();
+        var ref = text.charAt(0) === "{" ? mediaReference(text) : null;
+        if (text.charAt(0) === "{" && !ref) return show(t("This is not a SpicaMedia reference."));
+        setPicture(data, ref ? { media_ref: ref } : text ? { src: text } : {});
+        sync();
+        show();
+      });
+
+      var pick = typeof options.onPickMedia !== "function" ? null : el("button", {
+        type: "button",
+        class: "sbe-btn",
+        text: t("Choose picture"),
+        onClick: function () {
+          Promise.resolve(options.onPickMedia(idx)).then(function (picture) {
+            if (!picture) return;
+            setPicture(data, picture);
+            input.value = pictureAddress(data);
+            sync();
+            render();
+          });
+        }
+      });
+
+      wrap.appendChild(el("label", { text: t("Picture") + " *" }));
+      wrap.appendChild(image);
+      wrap.appendChild(el("div", { class: "sbe-row" }, [input, pick]));
+      wrap.appendChild(note);
+      show();
+      return wrap;
+    }
+
     function render() {
       container.innerHTML = "";
       var root = el("div", { class: "sbe-root" });
@@ -305,8 +385,10 @@
           } else {
             var props = (spec.data && spec.data.properties) || {};
             var req = (spec.data && spec.data.required) || [];
+            var isPicture = block.type === "image";
+            if (isPicture) fields.appendChild(renderPicture(block, idx));
             Object.keys(props).forEach(function (k) {
-              if (props[k]["x-origin"] === "derived") return;
+              if (!isEditable(props, k) || (isPicture && (k === "media_id" || k === "src"))) return;
               fields.appendChild(renderField(block, k, props[k], req.indexOf(k) >= 0, function (v) {
                 block.data = block.data || {};
                 block.data[k] = v;
@@ -337,25 +419,32 @@
       });
       groupSel.addEventListener("change", function () { state.group = groupSel.value; render(); });
       var searchInp = el("input", { class: "sbe-input", style: "width:180px", value: state.search, placeholder: t("Search blocks…") });
-      searchInp.addEventListener("input", function () { state.search = searchInp.value; render(); });
+      searchInp.addEventListener("input", function () { state.search = searchInp.value; fillPicker(); });
 
       var grid = el("div", { class: "sbe-picker-grid" });
-      var q = state.search.trim().toLowerCase();
-      available.forEach(function (name) {
-        var spec = schema.blocks[name];
-        if (state.group !== "all" && (spec.group || "core") !== state.group) return;
-        if (q && [name, spec.description || "", t(labelFor(name))].join("\n").toLowerCase().indexOf(q) < 0) return;
-        grid.appendChild(el("button", {
-          type: "button",
-          class: "sbe-btn",
-          text: "+ " + t(labelFor(name)),
-          onClick: function () {
-            blocks.push({ id: makeId(name), type: name, version: 1, data: spec.example ? clone(spec.example) : {}, settings: { width: "content" } });
-            sync();
-            render();
-          }
-        }));
-      });
+
+      // Only the list changes while typing: a full render would take the focus away from the search field.
+      function fillPicker() {
+        var q = state.search.trim().toLowerCase();
+        grid.innerHTML = "";
+        available.forEach(function (name) {
+          var spec = schema.blocks[name];
+          if (state.group !== "all" && (spec.group || "core") !== state.group) return;
+          if (q && [name, spec.description || "", t(labelFor(name))].join("\n").toLowerCase().indexOf(q) < 0) return;
+          grid.appendChild(el("button", {
+            type: "button",
+            class: "sbe-btn",
+            text: "+ " + t(labelFor(name)),
+            onClick: function () {
+              var data = name === "image" ? { alt: "" } : spec.example ? clone(spec.example) : {};
+              blocks.push({ id: makeId(name), type: name, version: 1, data: data, settings: { width: "content" } });
+              sync();
+              render();
+            }
+          }));
+        });
+      }
+      fillPicker();
       root.appendChild(el("div", { class: "sbe-picker" }, [
         el("div", { class: "sbe-row", style: "justify-content:space-between" }, [
           el("strong", { text: t("Add block") }),

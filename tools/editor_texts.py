@@ -28,7 +28,8 @@ def label(name: str) -> str:
 def names(properties: dict) -> set[str]:
     found = set()
     for name, prop in properties.items():
-        if prop.get("x-origin") == "derived":
+        # The same as isEditable in both editors; an array item has no origin of its own.
+        if prop.get("x-origin") == "derived" and ("ref" in properties or name.endswith("_ref")):
             continue
         found.add(label(name))
         found |= {str(choice) for choice in prop.get("enum", [])}

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
+import { JSDOM } from "jsdom";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -85,5 +86,70 @@ describe("Universal CP Block Editor", () => {
     ];
     // The name of the library stays, and Promise<…> is a type.
     expect(bare.filter((text) => !["Promise", "SpicaBlocks v"].includes(text))).toEqual([]);
+  });
+
+  const REFERENCE = { provider: "spicamedia", asset_id: "a1", url: "https://media.example/a1.webp" };
+
+  it("shows a picture and its description in the React editor, and what only a person fills", async () => {
+    const { SpicaBlocksEditor } = await import(path.join(ROOT, "build/npm/blocks-react/index.js"));
+    const html = renderToStaticMarkup(
+      createElement(SpicaBlocksEditor, {
+        schema: SCHEMA,
+        value: [
+          { id: "b1", type: "image", data: { media_ref: REFERENCE, alt: "The beach at dawn" } },
+          { id: "b2", type: "embed", data: { provider: "youtube", url: "https://www.youtube.com/watch?v=abc", title: "Aftermovie" } },
+          { id: "b3", type: "provider_card", data: { ref: "bright-data", title: "From the lookup" } },
+        ],
+        onPickMedia: async () => null,
+        onChange: () => {},
+      }),
+    );
+    expect(html).toContain('<img class="sbe-picture" src="https://media.example/a1.webp"');
+    for (const text of ["The beach at dawn", "Choose picture", "watch?v=abc", "Aftermovie"]) expect(html).toContain(text);
+    expect(html).not.toContain("From the lookup");
+  });
+
+  it("edits a picture in the standalone editor", async () => {
+    const { window } = new JSDOM('<div id="editor"></div><input id="value">', { runScripts: "outside-only" });
+    window.eval(readFileSync(path.join(CONTRACT, "spica-blocks-editor.js"), "utf8"));
+    const { document } = window;
+    const box = document.getElementById("editor")!;
+    const editor = window.SpicaBlocksEditor.mount(box, {
+      target: "#value",
+      schema: SCHEMA,
+      allowedTypes: ["image", "map"],
+      onPickMedia: async () => ({ media_id: "7", src: "/media/crowd.jpg" }),
+    });
+    const click = (text: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === text)!.click();
+    const type = (field: Element, text: string) => {
+      (field as HTMLInputElement).value = text;
+      field.dispatchEvent(new window.Event("input"));
+    };
+    const field = (label: string) =>
+      [...box.querySelectorAll(".sbe-field")].find((f) => f.querySelector("label")!.textContent === label)!.querySelector("input")!;
+
+    click("+ Image");
+    expect(editor.getBlocks()[0].data).toEqual({ alt: "" });
+    expect(box.textContent).toContain("No picture chosen yet.");
+    type(field("Alt *"), "The beach at dawn");
+
+    type(field("Picture *"), "https://example.org/a.jpg");
+    expect(box.querySelector("img")!.getAttribute("src")).toBe("https://example.org/a.jpg");
+    type(field("Picture *"), '{"asset_id"');
+    expect(box.textContent).toContain("This is not a SpicaMedia reference.");
+    expect(editor.getBlocks()[0].data.src).toBe("https://example.org/a.jpg");
+    type(field("Picture *"), JSON.stringify({ spicablocks_media_ref: REFERENCE }));
+    expect(editor.getBlocks()[0].data).toEqual({ alt: "The beach at dawn", media_ref: REFERENCE });
+
+    click("Choose picture");
+    await new Promise((done) => setTimeout(done));
+    const saved = JSON.parse((document.getElementById("value") as HTMLInputElement).value);
+    expect(saved[0].data).toEqual({ alt: "The beach at dawn", media_id: "7", src: "/media/crowd.jpg" });
+
+    // Typing in the search keeps the field, so it keeps the focus.
+    const search = box.querySelector('input[placeholder="Search blocks…"]')!;
+    type(search, "map");
+    expect(box.contains(search)).toBe(true);
+    expect([...box.querySelectorAll(".sbe-picker-grid button")].map((b) => b.textContent)).toEqual(["+ Map"]);
   });
 });
