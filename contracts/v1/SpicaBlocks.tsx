@@ -89,7 +89,8 @@ const records = (value: unknown): Record<string, unknown>[] =>
       typeof item === "object" && item !== null && !Array.isArray(item),
   );
 const safeUrl = (value: unknown): string => {
-  const url = str(value);
+  // Browsers read a backslash as a slash and drop tabs, so "/\\evil.example" would leave the site.
+  const url = str(value).replace(/[\t\n\r]/g, "").replace(/\\/g, "/");
   return /^https?:\/\//i.test(url) || (url.startsWith("/") && !url.startsWith("//")) ? url : "";
 };
 

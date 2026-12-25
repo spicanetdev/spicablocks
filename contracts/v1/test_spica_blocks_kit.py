@@ -25,8 +25,8 @@ KIT_VERSION = 1
 KIT_REVISION = "1.5"
 EXPECTED_SHA256 = {
     "blocks.schema.json": "073f0d7e72fd85d79f844eed63e5fdd04d6f7628f694cf3f39b61cc9c1420386",
-    "spica_blocks.py": "2c4ca1fced1d72e7ea9225d6b1745d9533112fab5b782813b98711ce1325441e",
-    "SpicaBlocks.tsx": "c03f1f78b3d198fd22bdb5a6e5e523ca739771fa0102e38e3ad4a8192340e931",
+    "spica_blocks.py": "363fb2ebbaa5b9cb80b53271488aabe62af4dd1bc1dcd31c74d6f08682525635",
+    "SpicaBlocks.tsx": "663985ef8ffe38aaf88a773afeb5a2a1d70bcc5e20bd2e9302c6f065b41aace7",
     "spica-blocks.css": "463504283528c0d5b65fdcafbabd233a9304f14de1200e44a0b521b02f2f4878",
 }
 REQUIRED = ("blocks.schema.json", "spica_blocks.py")
@@ -960,6 +960,15 @@ class SpicaBlocksKitTests(unittest.TestCase):
         b2, errs2 = self.kit.validate_block(bad_signed)
         self.assertIsNone(b2)
         self.assertEqual(errs2[0]["code"], "signed_url_forbidden")
+
+    def test_a_link_with_a_backslash_does_not_leave_the_site(self):
+        for link in ("/\\evil.example", "/\t/evil.example", "//evil.example", "\\\\evil.example"):
+            html = self.kit.sanitize_html(f'<p><a href="{link}">x</a></p>')
+            self.assertNotIn("evil.example", html, link)
+        self.assertIn('href="/guides/a"', self.kit.sanitize_html('<p><a href="/guides/a">x</a></p>'))
+
+    def test_an_empty_dropped_tag_keeps_the_text_after_it(self):
+        self.assertIn("after", self.kit.sanitize_html("<p>before</p><svg/><script/><p>after</p>"))
 
 
 if __name__ == "__main__":

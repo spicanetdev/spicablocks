@@ -469,7 +469,8 @@ def _safe_href(value: str) -> str:
     compact = re.sub(r"[\s\x00-\x1f]", "", value).lower()
     if (
         compact.startswith(_SAFE_SCHEMES)
-        or (value.startswith("/") and not value.startswith("//"))
+        # Browsers read a backslash as a slash, and drop tabs and line breaks: "/\\evil.example" leaves the site.
+        or (compact.startswith("/") and not compact.replace("\\", "/").startswith("//"))
         or value.startswith("#")
     ):
         return value
@@ -532,6 +533,8 @@ class _Sanitizer(HTMLParser):
             self.stack.append(tag)
 
     def handle_startendtag(self, tag, attrs):
+        if tag in _DROP_WITH_CONTENT:
+            return  # it has no content, and no end tag would come
         self.handle_starttag(tag, attrs)
         mapped = self._map(tag)
         if mapped in self.stack and mapped not in _VOID and self.stack[-1] == mapped:
