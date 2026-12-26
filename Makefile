@@ -6,6 +6,7 @@ install:
 verify:
 	python3 tools/build.py --verify
 	python3 tools/fixtures.py --check
+	python3 tools/editor_texts.py --check
 
 build:
 	python3 tools/build.py

@@ -48,6 +48,8 @@ export interface SpicaBlockLabels {
   chartAsOf?: string;
   /** Link text under a player; `{provider}` is replaced by the provider's name. */
   embedOpen?: string;
+  /** Under a player or a map that is not loaded yet. `{provider}` is replaced. */
+  embedNote?: string;
   mapOsm?: string;
   mapGoogle?: string;
   mapApple?: string;
@@ -58,7 +60,7 @@ export interface SpicaBlockLabels {
 export type SpicaBlockComponents = Partial<Record<string, ComponentType<SpicaBlockProps>>>;
 
 export const SPICA_BLOCKS_VERSION = 1;
-export const SPICA_BLOCKS_REVISION = "1.4";
+export const SPICA_BLOCKS_REVISION = "1.5";
 
 const DEFAULT_LABELS: Required<SpicaBlockLabels> = {
   faq: "Questions and answers",
@@ -70,6 +72,7 @@ const DEFAULT_LABELS: Required<SpicaBlockLabels> = {
   chartSource: "Source",
   chartAsOf: "as of",
   embedOpen: "Open on {provider}",
+  embedNote: "Press to load it from {provider}, which can then set cookies.",
   mapOsm: "OpenStreetMap",
   mapGoogle: "Google Maps",
   mapApple: "Apple Maps",
@@ -86,7 +89,8 @@ const records = (value: unknown): Record<string, unknown>[] =>
       typeof item === "object" && item !== null && !Array.isArray(item),
   );
 const safeUrl = (value: unknown): string => {
-  const url = str(value);
+  // Browsers read a backslash as a slash and drop tabs, so "/\\evil.example" would leave the site.
+  const url = str(value).replace(/[\t\n\r]/g, "").replace(/\\/g, "/");
   return /^https?:\/\//i.test(url) || (url.startsWith("/") && !url.startsWith("//")) ? url : "";
 };
 
@@ -1595,6 +1599,13 @@ const EMBED_SANDBOX = "allow-scripts allow-same-origin allow-presentation allow-
 const EMBED_ALLOW = "encrypted-media; fullscreen; picture-in-picture";
 const MAP_SANDBOX = "allow-scripts allow-same-origin allow-popups";
 const REFERRER_POLICY = "strict-origin-when-cross-origin";
+const MAP_NAMES = { osm: "OpenStreetMap", google: "Google Maps" };
+const COVER_STYLE =
+  "html{height:100%}body{align-items:center;background:#16181d;display:flex;height:100%;justify-content:center;margin:0}a{align-items:center;color:#fff;display:flex;flex-direction:column;font:600 16px/1.35 system-ui,sans-serif;gap:12px;justify-content:center;min-height:100%;padding:16px;box-sizing:border-box;text-align:center;text-decoration:none;width:100%}a:focus-visible{outline:3px solid #fff;outline-offset:-6px}svg{fill:currentColor;height:44px;width:44px}";
+const COVER_ICONS = {
+  embed: "M8 5v14l11-7z",
+  map: "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+};
 const MAX_MARKERS = 10;
 const DEFAULT_ZOOM = 15;
 const MAX_START = 359999;
@@ -1867,20 +1878,32 @@ export function spicaMapLinks(
   };
 }
 
+/**
+ * What the frame holds until the visitor presses it: our own small page with one link to the player. Nothing is asked
+ * from the provider before that, and it works without JavaScript.
+ */
+function coverPage(src: string, title: string, kind: "embed" | "map"): string {
+  const safe = (value: string) =>
+    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  return `<!doctype html><meta charset="utf-8"><title>${safe(title)}</title><style>${COVER_STYLE}</style><a href="${safe(src)}" referrerpolicy="${REFERRER_POLICY}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COVER_ICONS[kind]}"/></svg>${safe(title)}</a>`;
+}
+
 function EmbedBlock({ block, labels }: SpicaBlockProps) {
   const data = block.data;
   const parsed = parseSpicaEmbed(data.url, data.start);
   const title = str(data.title);
   if (!parsed || !title || parsed.provider !== data.provider) return null; // never an address off the allowlist
   const aspect = EMBED_ASPECTS.includes(str(data.aspect)) ? str(data.aspect) : parsed.aspect;
-  const open = (labels.embedOpen ?? DEFAULT_LABELS.embedOpen).replace("{provider}", SPICA_EMBED_PROVIDERS[parsed.provider]);
+  const name = SPICA_EMBED_PROVIDERS[parsed.provider];
+  const open = (labels.embedOpen ?? DEFAULT_LABELS.embedOpen).replace("{provider}", name);
+  const note = (labels.embedNote ?? DEFAULT_LABELS.embedNote).replace("{provider}", name);
   return (
     <figure
       className={`sb-block sb-embed sb-embed--${parsed.provider} sb-embed--${aspect.replace(":", "-")}`}
     >
       <div className="sb-embed__frame">
         <iframe
-          src={parsed.embed_src}
+          srcDoc={coverPage(parsed.embed_src, title, "embed")}
           title={title}
           loading="lazy"
           sandbox={EMBED_SANDBOX}
@@ -1888,6 +1911,7 @@ function EmbedBlock({ block, labels }: SpicaBlockProps) {
           allow={EMBED_ALLOW}
         />
       </div>
+      <p className="sb-embed__note">{note}</p>
       <p className="sb-embed__link">
         <a href={str(data.url)} rel="nofollow noopener" target="_blank">
           {open}
@@ -1908,12 +1932,13 @@ function MapBlock({ block, labels }: SpicaBlockProps) {
     .slice(0, MAX_MARKERS)
     .filter((marker) => isPoint(marker.lat, marker.lng));
   const label = str(data.label);
+  const note = (labels.embedNote ?? DEFAULT_LABELS.embedNote).replace("{provider}", MAP_NAMES[provider]);
   return (
     <figure className={`sb-block sb-map sb-map--${provider}`}>
       {src ? (
         <div className="sb-map__frame">
           <iframe
-            src={src}
+            srcDoc={coverPage(src, label, "map")}
             title={label}
             loading="lazy"
             sandbox={MAP_SANDBOX}
@@ -1921,6 +1946,7 @@ function MapBlock({ block, labels }: SpicaBlockProps) {
           />
         </div>
       ) : null}
+      {src ? <p className="sb-map__note">{note}</p> : null}
       <p className="sb-map__place">
         <strong>{label}</strong>
         {str(data.address) ? (
@@ -2078,6 +2104,70 @@ const DEFAULTS: Record<string, ComponentType<SpicaBlockProps>> = {
     );
   },
   image: ({ block }) => {
+    const mediaRef =
+      typeof block.data.media_ref === "object" && block.data.media_ref !== null
+        ? (block.data.media_ref as Record<string, unknown>)
+        : null;
+    if (mediaRef) {
+      const variants = records(mediaRef.variants).filter((v) => safeUrl(v.url));
+      const avif = variants
+        .filter((v) => str(v.format) === "avif" && typeof v.w === "number")
+        .map((v) => `${safeUrl(v.url)} ${v.w}w`)
+        .join(", ");
+      const webp = variants
+        .filter((v) => str(v.format) === "webp" && typeof v.w === "number")
+        .map((v) => `${safeUrl(v.url)} ${v.w}w`)
+        .join(", ");
+      const refSrc = safeUrl(mediaRef.url) || (variants[0] ? safeUrl(variants[0].url) : "");
+      if (refSrc) {
+        const fp =
+          typeof mediaRef.focal_point === "object" && mediaRef.focal_point !== null
+            ? (mediaRef.focal_point as Record<string, unknown>)
+            : null;
+        const objectPosition =
+          fp && typeof fp.x === "number" && typeof fp.y === "number"
+            ? `${(fp.x * 100).toFixed(1)}% ${(fp.y * 100).toFixed(1)}%`
+            : undefined;
+        const alt = str(mediaRef.alt) || str(block.data.alt);
+        const attr =
+          typeof mediaRef.attribution === "object" && mediaRef.attribution !== null
+            ? (mediaRef.attribution as Record<string, unknown>)
+            : null;
+        const attrText = attr ? str(attr.text) : "";
+        const attrUrl = attr ? safeUrl(attr.source_url) : "";
+        const captionText = str(block.data.caption);
+        return (
+          <figure className="sb-block sb-image">
+            <picture>
+              {avif ? <source type="image/avif" srcSet={avif} /> : null}
+              {webp ? <source type="image/webp" srcSet={webp} /> : null}
+              {/* eslint-disable-next-line @next/next/no-img-element -- the kit stays framework-neutral */}
+              <img
+                src={refSrc}
+                alt={alt}
+                loading="lazy"
+                style={objectPosition ? { objectPosition } : undefined}
+              />
+            </picture>
+            {captionText || attrText ? (
+              <figcaption>
+                {captionText}
+                {captionText && attrText ? " — " : null}
+                {attrText ? (
+                  attrUrl ? (
+                    <a href={attrUrl} rel="nofollow noopener">
+                      {attrText}
+                    </a>
+                  ) : (
+                    attrText
+                  )
+                ) : null}
+              </figcaption>
+            ) : null}
+          </figure>
+        );
+      }
+    }
     const src = safeUrl(block.data.src);
     if (!src) return null; // a media id is resolved by the site's own image component
     const caption = [str(block.data.caption), str(block.data.credit)].filter(Boolean).join(" — ");

@@ -240,3 +240,16 @@
   border: 1px dashed var(--sbe-border);
   border-radius: var(--sbe-radius);
 }
+
+.sbe-picture {
+  display: block;
+  max-width: 240px;
+  max-height: 160px;
+  object-fit: contain;
+  border: 1px solid var(--sbe-border);
+  border-radius: 6px;
+}
+
+.sbe-picture[hidden] {
+  display: none;
+}

@@ -74,6 +74,7 @@ DEFAULT_LABELS = {
     "chartSource": "Source",
     "chartAsOf": "as of",
     "embedOpen": "Open on {provider}",
+    "embedNote": "Press to load it from {provider}, which can then set cookies.",
     "mapOsm": "OpenStreetMap",
     "mapGoogle": "Google Maps",
     "mapApple": "Apple Maps",
@@ -84,7 +85,16 @@ _NOT_TEXT = {
     "ref",
     "url",
     "src",
+    "image_url",
     "media_id",
+    "asset_id",
+    "provider",
+    "variants",
+    "focal_point",
+    "attribution",
+    "author",
+    "license",
+    "ai_generated",
     "tone",
     "level",
     "language",
@@ -459,7 +469,8 @@ def _safe_href(value: str) -> str:
     compact = re.sub(r"[\s\x00-\x1f]", "", value).lower()
     if (
         compact.startswith(_SAFE_SCHEMES)
-        or (value.startswith("/") and not value.startswith("//"))
+        # Browsers read a backslash as a slash, and drop tabs and line breaks: "/\\evil.example" leaves the site.
+        or (compact.startswith("/") and not compact.replace("\\", "/").startswith("//"))
         or value.startswith("#")
     ):
         return value
@@ -522,6 +533,8 @@ class _Sanitizer(HTMLParser):
             self.stack.append(tag)
 
     def handle_startendtag(self, tag, attrs):
+        if tag in _DROP_WITH_CONTENT:
+            return  # it has no content, and no end tag would come
         self.handle_starttag(tag, attrs)
         mapped = self._map(tag)
         if mapped in self.stack and mapped not in _VOID and self.stack[-1] == mapped:
@@ -917,6 +930,44 @@ def _embed_errors(data: dict) -> list[dict]:
     return []
 
 
+_SIGNED_URL_PARAMS = frozenset(
+    {"x-amz-signature", "x-amz-expires", "signature", "expires", "sig", "token", "exp"}
+)
+
+
+def _is_expiring_signed_url(url: str) -> bool:
+    from urllib.parse import parse_qs, urlparse
+
+    try:
+        parsed = urlparse(url)
+        keys = {k.lower() for k in parse_qs(parsed.query).keys()}
+    except ValueError:
+        return False
+    return bool(keys & _SIGNED_URL_PARAMS)
+
+
+def _media_ref_errors(data: dict) -> list[dict]:
+    ref = data.get("media_ref")
+    if not isinstance(ref, dict):
+        return []
+    urls: list[tuple[str, str]] = []
+    if isinstance(ref.get("url"), str) and ref["url"]:
+        urls.append(("/data/media_ref/url", ref["url"]))
+    for i, var in enumerate(ref.get("variants") or []):
+        if isinstance(var, dict) and isinstance(var.get("url"), str) and var["url"]:
+            urls.append((f"/data/media_ref/variants/{i}/url", var["url"]))
+    for path, u in urls:
+        if _is_expiring_signed_url(u):
+            return [
+                _err(
+                    path,
+                    "signed_url_forbidden",
+                    "Persisted media_ref must not contain expiring signed URLs.",
+                )
+            ]
+    return []
+
+
 def _extra_checks(kind: str, data: dict) -> list[dict]:
     if kind == "embed":
         return _embed_errors(data)
@@ -935,8 +986,12 @@ def _extra_checks(kind: str, data: dict) -> list[dict]:
                         "Every row has as many cells as the header.",
                     )
                 ]
-    if kind == "image" and not (data.get("media_id") or data.get("src")):
-        return [_err("/data", "missing_required", "An image needs media_id or src.")]
+    if kind == "image" and not (data.get("media_id") or data.get("src") or data.get("media_ref")):
+        return [_err("/data", "missing_required", "An image needs media_id, src, or media_ref.")]
+    if data.get("media_ref") is not None:
+        mref_errs = _media_ref_errors(data)
+        if mref_errs:
+            return mref_errs
     return []
 
 
@@ -1240,10 +1295,36 @@ def _diagram_html(data: dict) -> str:
     )
 
 
+MAP_NAMES = {"osm": "OpenStreetMap", "google": "Google Maps"}
+COVER_STYLE = (
+    "html{height:100%}body{align-items:center;background:#16181d;display:flex;height:100%;justify-content:center;margin:0}a{align-items:center;color:#fff;display:flex;flex-direction:column;font:600 16px/1.35 system-ui,sans-serif;gap:12px;justify-content:center;min-height:100%;padding:16px;box-sizing:border-box;text-align:center;text-decoration:none;width:100%}a:focus-visible{outline:3px solid #fff;outline-offset:-6px}"
+    "svg{fill:currentColor;height:44px;width:44px}"
+)
+COVER_ICONS = {
+    "embed": "M8 5v14l11-7z",
+    "map": "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+}
+
+
+def _cover_page(src: str, title: str, kind: str) -> str:
+    """What the frame holds until the visitor presses it: our own small page with one link to the player. Nothing is
+    asked from the provider before that, and it works without JavaScript."""
+    return (
+        f'<!doctype html><meta charset="utf-8"><title>{_e(title)}</title><style>{COVER_STYLE}</style>'
+        f'<a href="{_e(src)}" referrerpolicy="{REFERRER_POLICY}"><svg viewBox="0 0 24 24" aria-hidden="true">'
+        f'<path d="{COVER_ICONS[kind]}"/></svg>{_e(title)}</a>'
+    )
+
+
+def _note(labels: dict, provider: str, cls: str) -> str:
+    return f'<p class="{cls}">{_e(str(labels["embedNote"]).replace("{provider}", provider))}</p>'
+
+
 def _frame(src: str, title: str, sandbox: str, allow: str = "") -> str:
     allowed = f' allow="{allow}"' if allow else ""
+    kind = "embed" if allow else "map"
     return (
-        f'<div class="sb-{"embed" if allow else "map"}__frame"><iframe src="{_e(src)}" title="{_e(title)}" '
+        f'<div class="sb-{kind}__frame"><iframe srcdoc="{_e(_cover_page(src, title, kind))}" title="{_e(title)}" '
         f'loading="lazy" sandbox="{sandbox}" referrerpolicy="{REFERRER_POLICY}"{allowed}></iframe></div>'
     )
 
@@ -1264,6 +1345,7 @@ def _embed_html(data: dict, labels: dict, embeds: bool) -> str:
     return (
         f'<figure class="{cls} sb-embed--{aspect.replace(":", "-")}">'
         + _frame(parsed["embed_src"], data.get("title"), EMBED_SANDBOX, EMBED_ALLOW)
+        + _note(labels, name, "sb-embed__note")
         + f'<p class="sb-embed__link">{href}{_e(open_label)}</a></p>{caption}</figure>'
     )
 
@@ -1291,7 +1373,10 @@ def _map_html(data: dict, labels: dict, embeds: bool) -> str:
         for key, name in (("osm", "mapOsm"), ("google", "mapGoogle"), ("apple", "mapApple"))
     )
     caption = f"<figcaption>{_e(data['caption'])}</figcaption>" if data.get("caption") else ""
-    frame = _frame(map_embed_src({**data, "provider": provider}) or "", data.get("label"), MAP_SANDBOX) if embeds else ""
+    src = map_embed_src({**data, "provider": provider}) if embeds else None
+    frame = ""
+    if src:
+        frame = _frame(src, data.get("label"), MAP_SANDBOX) + _note(labels, MAP_NAMES[provider], "sb-map__note")
     return (
         f'<figure class="sb-block sb-map sb-map--{provider}">{frame}<p class="sb-map__place">{place}</p>{pins}'
         f'<ul class="sb-map__links">{anchors}</ul>{caption}</figure>'
@@ -1352,6 +1437,45 @@ def render_block_html(block: dict, labels: dict | None = None, embeds: bool = Tr
             f'<section class="sb-block sb-faq">{_title(data, "h2", labels["faq"])}{items}</section>'
         )
     if kind == "image":
+        ref = data.get("media_ref")
+        if isinstance(ref, dict) and (ref.get("url") or ref.get("variants")):
+            variants = [v for v in (ref.get("variants") or []) if isinstance(v, dict) and v.get("url")]
+            avif_srcset = ", ".join(
+                f"{_e(v['url'])} {int(v['w'])}w" for v in variants if v.get("format") == "avif" and v.get("w")
+            )
+            webp_srcset = ", ".join(
+                f"{_e(v['url'])} {int(v['w'])}w" for v in variants if v.get("format") == "webp" and v.get("w")
+            )
+            sources_html = ""
+            if avif_srcset:
+                sources_html += f'<source type="image/avif" srcset="{avif_srcset}">'
+            if webp_srcset:
+                sources_html += f'<source type="image/webp" srcset="{webp_srcset}">'
+            img_src = ref.get("url") or variants[0]["url"]
+            alt_text = ref.get("alt") or data.get("alt") or ""
+            fp = ref.get("focal_point") or {}
+            pos_style = ""
+            if isinstance(fp.get("x"), int | float) and isinstance(fp.get("y"), int | float):
+                pos_style = f' style="object-position: {round(float(fp["x"]) * 100, 1)}% {round(float(fp["y"]) * 100, 1)}%"'
+            attr = ref.get("attribution") if isinstance(ref.get("attribution"), dict) else None
+            cap_parts = []
+            if data.get("caption"):
+                cap_parts.append(_e(data["caption"]))
+            if attr and attr.get("text"):
+                if attr.get("source_url"):
+                    cap_parts.append(
+                        f'<a href="{_e(attr["source_url"])}" rel="nofollow noopener">{_e(attr["text"])}</a>'
+                    )
+                else:
+                    cap_parts.append(_e(attr["text"]))
+            elif data.get("credit"):
+                cap_parts.append(_e(data["credit"]))
+            cap = f"<figcaption>{' — '.join(cap_parts)}</figcaption>" if cap_parts else ""
+            return (
+                f'<figure class="sb-block sb-image"><picture>{sources_html}'
+                f'<img src="{_e(img_src)}" alt="{_e(alt_text)}" loading="lazy"{pos_style}>'
+                f"</picture>{cap}</figure>"
+            )
         if not data.get("src"):
             return ""  # a media id is resolved by the site's own renderer
         caption = " — ".join(_e(x) for x in (data.get("caption"), data.get("credit")) if x)

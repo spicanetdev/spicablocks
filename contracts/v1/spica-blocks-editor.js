@@ -8,6 +8,12 @@
  *        data-schema-script="spica-blocks-schema"
  *        data-allowed-types="rich_text,heading,provider_card,..."
  *        data-lookup-url="/cp/content/spica-blocks/lookup/{ref_type}/"></div>
+ *
+ * Pictures: an address or a pasted SpicaMedia reference works everywhere. A panel with its own media library
+ * passes onPickMedia(blockIndex) to mount(): a promise of the picture, {media_id, src} or {media_ref}, or null.
+ *
+ * Another language: a JSON script with the id "spica-blocks-texts" (or data-texts-script) that maps
+ * the English texts to translations. editor-texts.json lists every text.
  */
 (function (global) {
   "use strict";
@@ -51,6 +57,28 @@
     try { return JSON.parse(raw); } catch (_e) { return fallback; }
   }
 
+  /** Code fills the derived fields of a card from its ref. Without a ref nobody else fills them, so a person does. */
+  function isEditable(props, key) {
+    return props[key]["x-origin"] !== "derived" || !(props.ref || /_ref$/.test(key));
+  }
+
+  function mediaReference(text) {
+    var value = parseJsonSafe(text, null);
+    // The whole answer of SpicaMedia is fine too: the reference is one of its fields.
+    var ref = value && (value.spicablocks_media_ref || value);
+    return ref && typeof ref.asset_id === "string" && typeof ref.url === "string" ? ref : null;
+  }
+
+  function pictureAddress(data) {
+    var ref = data.media_ref;
+    return String((ref && ref.url) || data.src || "");
+  }
+
+  function setPicture(data, picture) {
+    ["media_id", "src", "media_ref"].forEach(function (key) { delete data[key]; });
+    Object.keys(picture || {}).forEach(function (key) { data[key] = picture[key]; });
+  }
+
   function mount(container, options) {
     options = options || {};
     var target = typeof options.target === "string" ? document.querySelector(options.target) : options.target;
@@ -63,6 +91,14 @@
       ? clone(options.initialBlocks)
       : (target ? parseJsonSafe(target.value, []) : []);
     if (!Array.isArray(blocks)) blocks = [];
+
+    var texts = options.texts || {};
+
+    function t(text, values) {
+      return String(texts[text] || text).replace(/\{(\w+)\}/g, function (hole, key) {
+        return values && values[key] !== undefined ? String(values[key]) : hole;
+      });
+    }
 
     var state = { mode: "edit", group: "all", search: "", collapsed: {}, rawOpen: {} };
 
@@ -87,14 +123,14 @@
 
     function renderField(block, key, prop, required, onVal) {
       var wrap = el("div", { class: "sbe-field" });
-      var title = labelFor(key) + (required ? " *" : "");
+      var title = t(labelFor(key)) + (required ? " *" : "");
       var val = block.data ? block.data[key] : undefined;
 
       if (prop.enum && prop.enum.length) {
         var sel = el("select", { class: "sbe-select" });
-        sel.appendChild(el("option", { value: "", text: "— Select —" }));
+        sel.appendChild(el("option", { value: "", text: t("— Select —") }));
         prop.enum.forEach(function (opt) {
-          var o = el("option", { value: String(opt), text: String(opt) });
+          var o = el("option", { value: String(opt), text: t(String(opt)) });
           if (String(val) === String(opt)) o.selected = true;
           sel.appendChild(o);
         });
@@ -126,16 +162,16 @@
 
       if (prop["x-format"] === "entity-ref" && prop["x-lookup"]) {
         var refType = prop["x-lookup"];
-        var inp = el("input", { class: "sbe-input", value: typeof val === "string" ? val : "", placeholder: "Enter " + refType + " ref" });
+        var inp = el("input", { class: "sbe-input", value: typeof val === "string" ? val : "", placeholder: t("Enter {type} ref", { type: refType }) });
         inp.style.flex = "1";
         inp.addEventListener("input", function () { onVal(inp.value); });
-        var qInp = el("input", { class: "sbe-input", placeholder: "Search " + refType + "…" });
+        var qInp = el("input", { class: "sbe-input", placeholder: t("Search {type}…", { type: refType }) });
         qInp.style.width = "160px";
         var resBox = el("div", { class: "sbe-lookup-results" });
         var findBtn = el("button", {
           type: "button",
           class: "sbe-btn",
-          text: "Find",
+          text: t("Find"),
           onClick: function () {
             lookup(refType, qInp.value, function (items) {
               resBox.innerHTML = "";
@@ -180,7 +216,7 @@
           el("button", {
             type: "button",
             class: "sbe-btn",
-            text: "+ Add item",
+            text: t("+ Add item"),
             onClick: function () {
               arr.push(isObj ? {} : "");
               onVal(arr);
@@ -211,7 +247,7 @@
             el("button", {
               type: "button",
               class: "sbe-btn sbe-btn--danger",
-              text: "Remove item",
+              text: t("Remove item"),
               onClick: function () {
                 arr.splice(idx, 1);
                 onVal(arr);
@@ -231,6 +267,61 @@
       return wrap;
     }
 
+    function renderPicture(block, idx) {
+      var data = block.data = block.data || {};
+      var wrap = el("div", { class: "sbe-field" });
+      var image = el("img", { class: "sbe-picture", alt: "" });
+      var note = el("p", { class: "sbe-muted", role: "status" });
+
+      function show(text) {
+        var address = pictureAddress(data);
+        var known = /^(https?:\/\/|\/(?!\/))/.test(address);
+        image.hidden = !known;
+        if (known) image.src = address;
+        else image.removeAttribute("src");
+        note.textContent = text || (address || data.media_id ? "" : t("No picture chosen yet."));
+      }
+
+      image.addEventListener("error", function () {
+        if (!image.getAttribute("src")) return;
+        image.hidden = true;
+        note.textContent = t("The picture cannot be shown here.");
+      });
+
+      var input = el("input", { class: "sbe-input", value: pictureAddress(data), placeholder: t("Address or SpicaMedia reference") });
+      input.style.flex = "1";
+      input.addEventListener("input", function () {
+        var text = input.value.trim();
+        var ref = text.charAt(0) === "{" ? mediaReference(text) : null;
+        if (text.charAt(0) === "{" && !ref) return show(t("This is not a SpicaMedia reference."));
+        setPicture(data, ref ? { media_ref: ref } : text ? { src: text } : {});
+        sync();
+        show();
+      });
+
+      var pick = typeof options.onPickMedia !== "function" ? null : el("button", {
+        type: "button",
+        class: "sbe-btn",
+        text: t("Choose picture"),
+        onClick: function () {
+          Promise.resolve(options.onPickMedia(idx)).then(function (picture) {
+            if (!picture) return;
+            setPicture(data, picture);
+            input.value = pictureAddress(data);
+            sync();
+            render();
+          });
+        }
+      });
+
+      wrap.appendChild(el("label", { text: t("Picture") + " *" }));
+      wrap.appendChild(image);
+      wrap.appendChild(el("div", { class: "sbe-row" }, [input, pick]));
+      wrap.appendChild(note);
+      show();
+      return wrap;
+    }
+
     function render() {
       container.innerHTML = "";
       var root = el("div", { class: "sbe-root" });
@@ -238,13 +329,13 @@
       var editTab = el("button", {
         type: "button",
         class: "sbe-tab" + (state.mode === "edit" ? " is-active" : ""),
-        text: "Edit (" + blocks.length + ")",
+        text: t("Edit ({count})", { count: blocks.length }),
         onClick: function () { state.mode = "edit"; render(); }
       });
       var prevTab = el("button", {
         type: "button",
         class: "sbe-tab" + (state.mode === "preview" ? " is-active" : ""),
-        text: "Preview JSON",
+        text: t("Preview JSON"),
         onClick: function () { state.mode = "preview"; render(); }
       });
       root.appendChild(el("div", { class: "sbe-toolbar" }, [
@@ -262,7 +353,7 @@
 
       var listEl = el("div", { class: "sbe-list" });
       if (!blocks.length) {
-        listEl.appendChild(el("div", { class: "sbe-empty", text: "No blocks yet. Add a block below." }));
+        listEl.appendChild(el("div", { class: "sbe-empty", text: t("No blocks yet. Add a block below.") }));
       }
       blocks.forEach(function (block, idx) {
         var spec = schema.blocks[block.type];
@@ -270,16 +361,16 @@
         var card = el("div", { class: "sbe-card" + (isUnknown ? " sbe-card--unknown" : ""), "data-editor-block-type": block.type });
         card.appendChild(el("div", { class: "sbe-card-head" }, [
           el("div", { class: "sbe-row" }, [
-            el("span", { class: "sbe-card-title", text: labelFor(block.type) }),
-            el("span", { class: "sbe-badge", text: isUnknown ? "preserved custom" : (spec.group || "core") })
+            el("span", { class: "sbe-card-title", text: t(labelFor(block.type)) }),
+            el("span", { class: "sbe-badge", text: isUnknown ? t("preserved custom") : t(labelFor(spec.group || "core")) })
           ]),
           el("div", { class: "sbe-row", style: "gap:4px" }, [
-            el("button", { type: "button", class: "sbe-btn", text: state.collapsed[idx] ? "Expand" : "Collapse", onClick: function () { state.collapsed[idx] = !state.collapsed[idx]; render(); } }),
+            el("button", { type: "button", class: "sbe-btn", text: state.collapsed[idx] ? t("Expand") : t("Collapse"), onClick: function () { state.collapsed[idx] = !state.collapsed[idx]; render(); } }),
             el("button", { type: "button", class: "sbe-btn", text: "JSON", onClick: function () { state.rawOpen[idx] = !state.rawOpen[idx]; render(); } }),
-            el("button", { type: "button", class: "sbe-btn", text: "Up", disabled: idx === 0 ? "disabled" : null, onClick: function () { if (idx > 0) { var t = blocks[idx - 1]; blocks[idx - 1] = blocks[idx]; blocks[idx] = t; sync(); render(); } } }),
-            el("button", { type: "button", class: "sbe-btn", text: "Down", disabled: idx === blocks.length - 1 ? "disabled" : null, onClick: function () { if (idx < blocks.length - 1) { var t = blocks[idx + 1]; blocks[idx + 1] = blocks[idx]; blocks[idx] = t; sync(); render(); } } }),
-            el("button", { type: "button", class: "sbe-btn", text: "Duplicate", onClick: function () { var d = clone(block); d.id = makeId(d.type); blocks.splice(idx + 1, 0, d); sync(); render(); } }),
-            el("button", { type: "button", class: "sbe-btn sbe-btn--danger", text: "Remove", onClick: function () { blocks.splice(idx, 1); sync(); render(); } })
+            el("button", { type: "button", class: "sbe-btn", text: t("Up"), disabled: idx === 0 ? "disabled" : null, onClick: function () { if (idx > 0) { var t = blocks[idx - 1]; blocks[idx - 1] = blocks[idx]; blocks[idx] = t; sync(); render(); } } }),
+            el("button", { type: "button", class: "sbe-btn", text: t("Down"), disabled: idx === blocks.length - 1 ? "disabled" : null, onClick: function () { if (idx < blocks.length - 1) { var t = blocks[idx + 1]; blocks[idx + 1] = blocks[idx]; blocks[idx] = t; sync(); render(); } } }),
+            el("button", { type: "button", class: "sbe-btn", text: t("Duplicate"), onClick: function () { var d = clone(block); d.id = makeId(d.type); blocks.splice(idx + 1, 0, d); sync(); render(); } }),
+            el("button", { type: "button", class: "sbe-btn sbe-btn--danger", text: t("Remove"), onClick: function () { blocks.splice(idx, 1); sync(); render(); } })
           ])
         ]));
 
@@ -290,12 +381,14 @@
             rawTa.value = JSON.stringify(block, null, 2);
             fields.appendChild(rawTa);
           } else if (isUnknown) {
-            fields.appendChild(el("p", { class: "sbe-muted", text: 'Unknown block type "' + block.type + '" is preserved verbatim.' }));
+            fields.appendChild(el("p", { class: "sbe-muted", text: t("Unknown block type “{type}” is preserved verbatim.", { type: block.type }) }));
           } else {
             var props = (spec.data && spec.data.properties) || {};
             var req = (spec.data && spec.data.required) || [];
+            var isPicture = block.type === "image";
+            if (isPicture) fields.appendChild(renderPicture(block, idx));
             Object.keys(props).forEach(function (k) {
-              if (props[k]["x-origin"] === "derived") return;
+              if (!isEditable(props, k) || (isPicture && (k === "media_id" || k === "src"))) return;
               fields.appendChild(renderField(block, k, props[k], req.indexOf(k) >= 0, function (v) {
                 block.data = block.data || {};
                 block.data[k] = v;
@@ -320,34 +413,41 @@
       });
       var groupSel = el("select", { class: "sbe-select", style: "width:140px" });
       groups.forEach(function (g) {
-        var o = el("option", { value: g, text: labelFor(g) });
+        var o = el("option", { value: g, text: t(labelFor(g)) });
         if (state.group === g) o.selected = true;
         groupSel.appendChild(o);
       });
       groupSel.addEventListener("change", function () { state.group = groupSel.value; render(); });
-      var searchInp = el("input", { class: "sbe-input", style: "width:180px", value: state.search, placeholder: "Search blocks…" });
-      searchInp.addEventListener("input", function () { state.search = searchInp.value; render(); });
+      var searchInp = el("input", { class: "sbe-input", style: "width:180px", value: state.search, placeholder: t("Search blocks…") });
+      searchInp.addEventListener("input", function () { state.search = searchInp.value; fillPicker(); });
 
       var grid = el("div", { class: "sbe-picker-grid" });
-      var q = state.search.trim().toLowerCase();
-      available.forEach(function (name) {
-        var spec = schema.blocks[name];
-        if (state.group !== "all" && (spec.group || "core") !== state.group) return;
-        if (q && name.toLowerCase().indexOf(q) < 0 && (spec.description || "").toLowerCase().indexOf(q) < 0) return;
-        grid.appendChild(el("button", {
-          type: "button",
-          class: "sbe-btn",
-          text: "+ " + labelFor(name),
-          onClick: function () {
-            blocks.push({ id: makeId(name), type: name, version: 1, data: spec.example ? clone(spec.example) : {}, settings: { width: "content" } });
-            sync();
-            render();
-          }
-        }));
-      });
+
+      // Only the list changes while typing: a full render would take the focus away from the search field.
+      function fillPicker() {
+        var q = state.search.trim().toLowerCase();
+        grid.innerHTML = "";
+        available.forEach(function (name) {
+          var spec = schema.blocks[name];
+          if (state.group !== "all" && (spec.group || "core") !== state.group) return;
+          if (q && [name, spec.description || "", t(labelFor(name))].join("\n").toLowerCase().indexOf(q) < 0) return;
+          grid.appendChild(el("button", {
+            type: "button",
+            class: "sbe-btn",
+            text: "+ " + t(labelFor(name)),
+            onClick: function () {
+              var data = name === "image" ? { alt: "" } : spec.example ? clone(spec.example) : {};
+              blocks.push({ id: makeId(name), type: name, version: 1, data: data, settings: { width: "content" } });
+              sync();
+              render();
+            }
+          }));
+        });
+      }
+      fillPicker();
       root.appendChild(el("div", { class: "sbe-picker" }, [
         el("div", { class: "sbe-row", style: "justify-content:space-between" }, [
-          el("strong", { text: "Add block" }),
+          el("strong", { text: t("Add block") }),
           el("div", { class: "sbe-row" }, [groupSel, searchInp])
         ]),
         grid
@@ -377,7 +477,9 @@
       var schema = schemaEl ? parseJsonSafe(schemaEl.textContent, { version: 1, revision: "1.4", blocks: {} }) : { version: 1, revision: "1.4", blocks: {} };
       var allowedRaw = node.getAttribute("data-allowed-types") || "";
       var allowedTypes = allowedRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      var textsEl = document.getElementById(node.getAttribute("data-texts-script") || "spica-blocks-texts");
       mount(node, {
+        texts: textsEl ? parseJsonSafe(textsEl.textContent, {}) : {},
         target: node.getAttribute("data-target") || "",
         schema: schema,
         allowedTypes: allowedTypes,

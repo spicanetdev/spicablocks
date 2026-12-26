@@ -117,7 +117,7 @@ describe.skipIf(!existsSync(KIT_FILE))(
         'import type { ComponentType, ReactNode } from "react";',
       ]);
       expect(source).not.toContain("dangerouslySetInnerHTML={{ __html: chart");
-      expect(kit.SPICA_BLOCKS_REVISION).toBe("1.4");
+      expect(kit.SPICA_BLOCKS_REVISION).toBe("1.5");
     });
 
     it("accepts the schema's examples, as the Python side does", () => {
@@ -562,10 +562,9 @@ describe.skipIf(!existsSync(KIT_FILE))(
       expect(cases.render.length).toBeGreaterThan(8);
       for (const c of cases.render) {
         // React 19 writes the attribute as referrerPolicy; HTML does not care about the case.
-        const html = inner(render(c.block)).replace(
-          / referrerPolicy=/g,
-          " referrerpolicy=",
-        );
+        const html = inner(render(c.block))
+          .replace(/ referrerPolicy=/g, " referrerpolicy=")
+          .replace(/ srcDoc=/g, " srcdoc=");
         expect(html, JSON.stringify(c.block.data)).toBe(c.html);
       }
     });

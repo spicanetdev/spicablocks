@@ -16,16 +16,18 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import unittest
+from html import unescape
 from pathlib import Path
 
 KIT_VERSION = 1
-KIT_REVISION = "1.4"
+KIT_REVISION = "1.5"
 EXPECTED_SHA256 = {
-    "blocks.schema.json": "f5e6a32c51c1fbe9fd3a887a2fcd1ae0b9f08bcc96520417ed58e31a1ff91a9c",
-    "spica_blocks.py": "c26ec54a65109ff17eb7feb1d556351da2b16dbe51c8efd80eadd781921e41d8",
-    "SpicaBlocks.tsx": "a2ab775ffafa30a28920c5b45fa30976e61b67339ec859c29a413002a6d8618c",
-    "spica-blocks.css": "2da72bb3892cd09766c8f37f1aa6f15f8f3dfe9973a7e898c0fdba268514bab2",
+    "blocks.schema.json": "073f0d7e72fd85d79f844eed63e5fdd04d6f7628f694cf3f39b61cc9c1420386",
+    "spica_blocks.py": "363fb2ebbaa5b9cb80b53271488aabe62af4dd1bc1dcd31c74d6f08682525635",
+    "SpicaBlocks.tsx": "663985ef8ffe38aaf88a773afeb5a2a1d70bcc5e20bd2e9302c6f065b41aace7",
+    "spica-blocks.css": "463504283528c0d5b65fdcafbabd233a9304f14de1200e44a0b521b02f2f4878",
 }
 REQUIRED = ("blocks.schema.json", "spica_blocks.py")
 
@@ -595,8 +597,16 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.assertTrue(
             html.startswith(
                 '<figure class="sb-block sb-embed sb-embed--youtube sb-embed--16-9">'
-                '<div class="sb-embed__frame"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"'
+                '<div class="sb-embed__frame"><iframe srcdoc="&lt;!doctype html&gt;'
             )
+        )
+        # nothing is asked from the provider until the visitor follows the one link inside the frame
+        self.assertNotIn("<iframe src=", html)
+        self.assertEqual(
+            self._cover_link(html), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"
+        )
+        self.assertIn(
+            '<p class="sb-embed__note">Press to load it from YouTube, which can then set cookies.</p>', html
         )
         for part in (
             'title="A &quot;title&quot; &amp; more"',
@@ -623,12 +633,26 @@ class SpicaBlocksKitTests(unittest.TestCase):
             self.kit.render_block_html(block, {"embedOpen": "Ouvrir sur {provider}"}),
         )
 
+    def _cover_link(self, html):
+        """The address behind the frame: what the browser reads from its `srcdoc`."""
+        page = unescape(re.search(r'<iframe srcdoc="([^"]*)"', html).group(1))
+        links = re.findall(r'<a href="([^"]*)" referrerpolicy="strict-origin-when-cross-origin">', page)
+        self.assertEqual((len(links), page.count("<a "), page.count("<script")), (1, 1, 0))
+        return unescape(links[0])
+
+    def test_the_title_cannot_leave_the_page_in_the_frame(self):
+        block, _ = self.kit.validate_block(self._embed())
+        block["data"]["title"] = '"><script>alert(1)</script>'
+        page = unescape(re.search(r'<iframe srcdoc="([^"]*)"', self.kit.render_block_html(block)).group(1))
+        self.assertIn("&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;</a>", page)
+        self.assertNotIn("<script", page)
+
     def test_embed_player_address_comes_from_the_registry_not_the_data(self):
         block, _ = self.kit.validate_block(
             self._embed(provider="spotify", url="https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x", aspect="audio")
         )
         html = self.kit.render_block_html(block)
-        self.assertIn('src="https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT"', html)
+        self.assertEqual(self._cover_link(html), "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT")
         self.assertNotIn("si=x", html.split("</iframe>")[0])
         self.assertIn("sb-embed--spotify sb-embed--audio", html)
         # an aspect the data names wins, a missing one comes from the registry
@@ -730,9 +754,11 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.assertEqual(block["data"]["label"], "Sanur & Co")
         self.assertEqual((block["data"]["provider"], block["data"]["zoom"]), ("osm", 15))
         html = self.kit.render_block_html(block)
-        self.assertTrue(html.startswith('<figure class="sb-block sb-map sb-map--osm"><div class="sb-map__frame"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox='))
+        self.assertTrue(html.startswith('<figure class="sb-block sb-map sb-map--osm"><div class="sb-map__frame"><iframe srcdoc="&lt;!doctype html&gt;'))
+        self.assertTrue(self._cover_link(html).startswith("https://www.openstreetmap.org/export/embed.html?bbox="))
+        self.assertTrue(self._cover_link(html).endswith("&marker=-8.6573,115.2166"))
+        self.assertIn('<p class="sb-map__note">Press to load it from OpenStreetMap, which', html)
         for part in (
-            "&amp;marker=-8.6573,115.2166",
             'sandbox="allow-scripts allow-same-origin allow-popups"',
             'loading="lazy"',
             '<strong>Sanur &amp; Co</strong> <span class="sb-map__address">Jl. Danau Tamblingan, Sanur, Bali</span>',
@@ -750,7 +776,7 @@ class SpicaBlocksKitTests(unittest.TestCase):
         google, _ = self.kit.validate_block(self._map(provider="google", zoom=12))
         html = self.kit.render_block_html(google)
         self.assertIn("sb-map--google", html)
-        self.assertIn('src="https://www.google.com/maps?q=-8.6573,115.2166&amp;z=12&amp;output=embed"', html)
+        self.assertEqual(self._cover_link(html), "https://www.google.com/maps?q=-8.6573,115.2166&z=12&output=embed")
         many, _ = self.kit.validate_block(
             self._map(markers=[{"lat": -8.7, "lng": 115.2, "label": "Café <Bar>"}, {"lat": -8.6, "lng": 115.3, "label": "Pier"}])
         )
@@ -880,6 +906,69 @@ class SpicaBlocksKitTests(unittest.TestCase):
         self.kit.set_path(copy, ("data", "note"), "Translated")
         self.assertEqual(copy["data"]["note"], "Translated")
         self.assertEqual(self.kit.word_count("<p>three little words</p>"), 3)
+
+
+
+
+    def test_media_ref_picture_and_signed_url_rejection(self):
+        good = {
+            "type": "image",
+            "data": {
+                "alt": "Coastal bay",
+                "caption": "Morning view",
+                "media_ref": {
+                    "asset_id": "6f6f0c18-1c3a-4c36-9f64-1a2c3d4e5f60",
+                    "provider": "spicamedia",
+                    "url": "https://media.spicanet.net/v1/public/x/r1/w1200.webp",
+                    "variants": [
+                        {"w": 400, "url": "https://media.spicanet.net/v1/public/x/r1/w400.webp", "format": "webp"},
+                        {"w": 1200, "url": "https://media.spicanet.net/v1/public/x/r1/w1200.avif", "format": "avif"},
+                    ],
+                    "width": 1600,
+                    "height": 1067,
+                    "focal_point": {"x": 0.5, "y": 0.4},
+                    "alt": "Calm coastal bay",
+                    "attribution": {
+                        "text": "Photo by Jane, CC BY 4.0.",
+                        "author": "Jane",
+                        "license": "CC BY 4.0",
+                        "source_url": "https://example.org/photo/1",
+                    },
+                    "ai_generated": False,
+                },
+            },
+        }
+        block, errors = self.kit.validate_block(good)
+        self.assertEqual(errors, [])
+        html = self.kit.render_block_html(block)
+        self.assertIn("<picture>", html)
+        self.assertIn('type="image/avif"', html)
+        self.assertIn('type="image/webp"', html)
+        self.assertIn("object-position: 50.0% 40.0%", html)
+        self.assertIn("Photo by Jane, CC BY 4.0.", html)
+
+        bad_signed = {
+            "type": "image",
+            "data": {
+                "alt": "Signed",
+                "media_ref": {
+                    "asset_id": "x",
+                    "url": "https://cdn.example.com/a.webp?X-Amz-Signature=deadbeef&X-Amz-Expires=300",
+                },
+            },
+        }
+        b2, errs2 = self.kit.validate_block(bad_signed)
+        self.assertIsNone(b2)
+        self.assertEqual(errs2[0]["code"], "signed_url_forbidden")
+
+    def test_a_link_with_a_backslash_does_not_leave_the_site(self):
+        for link in ("/\\evil.example", "/\t/evil.example", "//evil.example", "\\\\evil.example"):
+            html = self.kit.sanitize_html(f'<p><a href="{link}">x</a></p>')
+            self.assertNotIn("evil.example", html, link)
+        self.assertIn('href="/guides/a"', self.kit.sanitize_html('<p><a href="/guides/a">x</a></p>'))
+
+    def test_an_empty_dropped_tag_keeps_the_text_after_it(self):
+        self.assertIn("after", self.kit.sanitize_html("<p>before</p><svg/><script/><p>after</p>"))
 
 
 if __name__ == "__main__":

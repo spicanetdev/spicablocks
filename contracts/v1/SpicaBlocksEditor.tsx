@@ -3,7 +3,7 @@
  * Schema-driven controlled editor supporting all SpicaBlocks types, async entity lookup,
  * lossless unknown-block preservation, settings, and live preview via <SpicaBlocks />.
  */
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { SpicaBlocks, type SpicaBlock, type SpicaBlockComponents, type SpicaBlockLabels } from "./SpicaBlocks.js";
 
 export interface SpicaSchemaProperty {
@@ -48,8 +48,12 @@ export interface SpicaBlocksEditorProps {
   schema: SpicaBlocksSchema;
   allowedTypes?: string[];
   lookupEntity?: (refType: string, query: string) => Promise<SpicaEntityOption[]>;
+  /** The site's media library: the chosen picture, {media_id, src} or {media_ref}, or null. */
+  onPickMedia?: (blockIndex: number) => Promise<Record<string, unknown> | null>;
   components?: SpicaBlockComponents;
   labels?: Partial<SpicaBlockLabels>;
+  /** Texts of the editor in another language: English text to translation. editor-texts.json lists them all. */
+  texts?: Record<string, string>;
   readOnly?: boolean;
   theme?: "light" | "dark" | "auto";
 }
@@ -59,6 +63,16 @@ function makeBlockId(type: string): string {
   return `${type.replace(/_/g, "-")}-${rand}`;
 }
 
+type Translate = (text: string, values?: Record<string, string | number>) => string;
+
+function translator(texts: Record<string, string> = {}): Translate {
+  return (text, values = {}) =>
+    (texts[text] || text).replace(/\{(\w+)\}/g, (hole, key: string) => String(values[key] ?? hole));
+}
+
+const Texts = createContext<Translate>(translator());
+
+/** The English name of a block, a field or a group. */
 function labelFor(name: string): string {
   return name.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
@@ -68,8 +82,98 @@ function clone<T>(value: T): T {
 }
 
 function defaultForSpec(type: string, spec: SpicaSchemaBlockSpec): SpicaBlock {
-  const data = spec.example ? clone(spec.example) : {};
+  const data = type === "image" ? { alt: "" } : spec.example ? clone(spec.example) : {};
   return { id: makeBlockId(type), type, version: 1, data, settings: { width: "content" } };
+}
+
+/** Code fills the derived fields of a card from its ref. Without a ref nobody else fills them, so a person does. */
+function isEditable(props: Record<string, SpicaSchemaProperty>, key: string): boolean {
+  return props[key]["x-origin"] !== "derived" || !(props.ref || key.endsWith("_ref"));
+}
+
+function mediaReference(text: string): Record<string, unknown> | null {
+  try {
+    const value = JSON.parse(text);
+    // The whole answer of SpicaMedia is fine too: the reference is one of its fields.
+    const ref = value?.spicablocks_media_ref ?? value;
+    return typeof ref?.asset_id === "string" && typeof ref.url === "string" ? ref : null;
+  } catch {
+    return null;
+  }
+}
+
+function PictureInput({
+  data,
+  readOnly,
+  onPick,
+  onChange,
+}: {
+  data: Record<string, unknown>;
+  readOnly?: boolean;
+  onPick?: () => Promise<Record<string, unknown> | null>;
+  onChange: (next: Record<string, unknown>) => void;
+}) {
+  const t = useContext(Texts);
+  const address = String((data.media_ref as { url?: string } | undefined)?.url || data.src || "");
+  // Text that is not a reference yet stays in the field and changes nothing.
+  const [draft, setDraft] = useState<string | null>(null);
+  const [broken, setBroken] = useState("");
+
+  function put(picture: Record<string, unknown>) {
+    const { media_id: _id, src: _src, media_ref: _ref, ...rest } = data;
+    onChange({ ...rest, ...picture });
+  }
+
+  function type(text: string) {
+    const value = text.trim();
+    const ref = value.startsWith("{") ? mediaReference(value) : null;
+    if (value.startsWith("{") && !ref) {
+      setDraft(text);
+      return;
+    }
+    setDraft(null);
+    put(ref ? { media_ref: ref } : value ? { src: value } : {});
+  }
+
+  const shown = /^(https?:\/\/|\/(?!\/))/.test(address) && broken !== address;
+  let note = "";
+  if (draft !== null) note = t("This is not a SpicaMedia reference.");
+  else if (address && broken === address) note = t("The picture cannot be shown here.");
+  else if (!address && !data.media_id) note = t("No picture chosen yet.");
+
+  return (
+    <div className="sbe-field">
+      <label>{`${t("Picture")} *`}</label>
+      {shown ? <img className="sbe-picture" src={address} alt="" onError={() => setBroken(address)} /> : null}
+      <div className="sbe-row">
+        <input
+          className="sbe-input"
+          style={{ flex: 1 }}
+          value={draft ?? address}
+          readOnly={readOnly}
+          placeholder={t("Address or SpicaMedia reference")}
+          onChange={(e) => type(e.target.value)}
+        />
+        {onPick && !readOnly ? (
+          <button
+            type="button"
+            className="sbe-btn"
+            onClick={async () => {
+              const picture = await onPick();
+              if (!picture) return;
+              setDraft(null);
+              put(picture);
+            }}
+          >
+            {t("Choose picture")}
+          </button>
+        ) : null}
+      </div>
+      <p className="sbe-muted" role="status">
+        {note}
+      </p>
+    </div>
+  );
 }
 
 function EntityRefInput({
@@ -85,6 +189,7 @@ function EntityRefInput({
   readOnly?: boolean;
   onChange: (next: string) => void;
 }) {
+  const t = useContext(Texts);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SpicaEntityOption[]>([]);
   const [searching, setSearching] = useState(false);
@@ -107,7 +212,7 @@ function EntityRefInput({
           style={{ flex: 1 }}
           value={value}
           readOnly={readOnly}
-          placeholder={`Enter ${refType} ref`}
+          placeholder={t("Enter {type} ref", { type: refType })}
           onChange={(e) => onChange(e.target.value)}
         />
         {lookupEntity && !readOnly ? (
@@ -116,11 +221,11 @@ function EntityRefInput({
               className="sbe-input"
               style={{ width: 160 }}
               value={query}
-              placeholder={`Search ${refType}…`}
+              placeholder={t("Search {type}…", { type: refType })}
               onChange={(e) => setQuery(e.target.value)}
             />
             <button type="button" className="sbe-btn" onClick={search} disabled={searching}>
-              {searching ? "…" : "Find"}
+              {searching ? "…" : t("Find")}
             </button>
           </>
         ) : null}
@@ -164,7 +269,8 @@ function FieldInput({
   lookupEntity?: (refType: string, query: string) => Promise<SpicaEntityOption[]>;
   onChange: (next: unknown) => void;
 }): ReactNode {
-  const title = `${labelFor(name)}${required ? " *" : ""}`;
+  const t = useContext(Texts);
+  const title = `${t(labelFor(name))}${required ? " *" : ""}`;
 
   if (prop.enum?.length) {
     return (
@@ -180,10 +286,10 @@ function FieldInput({
             onChange(match ?? raw);
           }}
         >
-          <option value="">— Select —</option>
+          <option value="">{t("— Select —")}</option>
           {prop.enum.map((opt) => (
             <option key={String(opt)} value={String(opt)}>
-              {String(opt)}
+              {t(String(opt))}
             </option>
           ))}
         </select>
@@ -264,7 +370,7 @@ function FieldInput({
               <button type="button" className="sbe-btn" onClick={() => wrap("p")}>P</button>
               <button type="button" className="sbe-btn" onClick={() => wrap("strong")}>B</button>
               <button type="button" className="sbe-btn" onClick={() => wrap("em")}>I</button>
-              <button type="button" className="sbe-btn" onClick={() => onChange(`${strVal}<a href="https://">link</a>`)}>Link</button>
+              <button type="button" className="sbe-btn" onClick={() => onChange(`${strVal}<a href="https://">link</a>`)}>{t("Link")}</button>
             </div>
           ) : null}
         </div>
@@ -299,7 +405,7 @@ function FieldInput({
           <label>{title}</label>
           {!readOnly ? (
             <button type="button" className="sbe-btn" onClick={addItem}>
-              + Add item
+              {t("+ Add item")}
             </button>
           ) : null}
         </div>
@@ -341,7 +447,7 @@ function FieldInput({
                   className="sbe-btn sbe-btn--danger"
                   onClick={() => onChange(items.filter((_, i) => i !== idx))}
                 >
-                  Remove item
+                  {t("Remove item")}
                 </button>
               </div>
             ) : null}
@@ -370,11 +476,14 @@ export function SpicaBlocksEditor({
   schema,
   allowedTypes,
   lookupEntity,
+  onPickMedia,
   components,
   labels,
+  texts,
   readOnly = false,
   theme = "auto",
 }: SpicaBlocksEditorProps): ReactNode {
+  const t = useMemo(() => translator(texts), [texts]);
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");
@@ -399,9 +508,9 @@ export function SpicaBlocksEditor({
     return availableTypes.filter(([name, spec]) => {
       if (groupFilter !== "all" && (spec.group || "core") !== groupFilter) return false;
       if (!q) return true;
-      return name.toLowerCase().includes(q) || (spec.description || "").toLowerCase().includes(q);
+      return [name, spec.description || "", t(labelFor(name))].some((text) => text.toLowerCase().includes(q));
     });
-  }, [availableTypes, groupFilter, search]);
+  }, [availableTypes, groupFilter, search, t]);
 
   const updateAt = (index: number, next: SpicaBlock) => {
     const copy = [...blocks];
@@ -437,6 +546,7 @@ export function SpicaBlocksEditor({
   };
 
   return (
+    <Texts.Provider value={t}>
     <div className="sbe-root" data-theme={theme === "auto" ? undefined : theme}>
       <div className="sbe-toolbar">
         <div className="sbe-tabs">
@@ -445,14 +555,14 @@ export function SpicaBlocksEditor({
             className={`sbe-tab ${mode === "edit" ? "is-active" : ""}`}
             onClick={() => setMode("edit")}
           >
-            Edit ({blocks.length})
+            {t("Edit ({count})", { count: blocks.length })}
           </button>
           <button
             type="button"
             className={`sbe-tab ${mode === "preview" ? "is-active" : ""}`}
             onClick={() => setMode("preview")}
           >
-            Preview
+            {t("Preview")}
           </button>
         </div>
         <span className="sbe-muted">SpicaBlocks v{schema.version} · rev {schema.revision}</span>
@@ -463,14 +573,14 @@ export function SpicaBlocksEditor({
           {blocks.length ? (
             <SpicaBlocks blocks={blocks} components={components} labels={labels} />
           ) : (
-            <p className="sbe-muted">No blocks to preview yet.</p>
+            <p className="sbe-muted">{t("No blocks to preview yet.")}</p>
           )}
         </div>
       ) : (
         <>
           <div className="sbe-list">
             {blocks.length === 0 ? (
-              <div className="sbe-empty">No blocks yet. Add a block below to start building this page.</div>
+              <div className="sbe-empty">{t("No blocks yet. Add a block below to start building this page.")}</div>
             ) : null}
             {blocks.map((block, index) => {
               const spec = schema.blocks[block.type];
@@ -488,8 +598,8 @@ export function SpicaBlocksEditor({
                 >
                   <div className="sbe-card-head">
                     <div className="sbe-row">
-                      <span className="sbe-card-title">{labelFor(block.type)}</span>
-                      <span className="sbe-badge">{isUnknown ? "preserved custom" : spec.group || "core"}</span>
+                      <span className="sbe-card-title">{t(labelFor(block.type))}</span>
+                      <span className="sbe-badge">{isUnknown ? t("preserved custom") : t(labelFor(spec.group || "core"))}</span>
                     </div>
                     <div className="sbe-row" style={{ gap: 4 }}>
                       <button
@@ -497,7 +607,7 @@ export function SpicaBlocksEditor({
                         className="sbe-btn"
                         onClick={() => setCollapsed((c) => ({ ...c, [index]: !isCollapsed }))}
                       >
-                        {isCollapsed ? "Expand" : "Collapse"}
+                        {isCollapsed ? t("Expand") : t("Collapse")}
                       </button>
                       <button
                         type="button"
@@ -509,7 +619,7 @@ export function SpicaBlocksEditor({
                       {!readOnly ? (
                         <>
                           <button type="button" className="sbe-btn" disabled={index === 0} onClick={() => move(index, -1)}>
-                            Up
+                            {t("Up")}
                           </button>
                           <button
                             type="button"
@@ -517,13 +627,13 @@ export function SpicaBlocksEditor({
                             disabled={index === blocks.length - 1}
                             onClick={() => move(index, 1)}
                           >
-                            Down
+                            {t("Down")}
                           </button>
                           <button type="button" className="sbe-btn" onClick={() => duplicate(index)}>
-                            Duplicate
+                            {t("Duplicate")}
                           </button>
                           <button type="button" className="sbe-btn sbe-btn--danger" onClick={() => remove(index)}>
-                            Remove
+                            {t("Remove")}
                           </button>
                         </>
                       ) : null}
@@ -534,7 +644,7 @@ export function SpicaBlocksEditor({
                     <div className="sbe-fields">
                       {isUnknown ? (
                         <p className="sbe-muted">
-                          Unknown block type &ldquo;{block.type}&rdquo; is preserved verbatim without data loss.
+                          {t("Unknown block type “{type}” is preserved verbatim without data loss.", { type: block.type })}
                         </p>
                       ) : showRaw ? (
                         <textarea
@@ -544,8 +654,17 @@ export function SpicaBlocksEditor({
                         />
                       ) : (
                         <>
+                          {block.type === "image" ? (
+                            <PictureInput
+                              data={block.data || {}}
+                              readOnly={readOnly}
+                              onPick={onPickMedia ? () => onPickMedia(index) : undefined}
+                              onChange={(data) => updateAt(index, { ...block, data })}
+                            />
+                          ) : null}
                           {Object.entries(props)
-                            .filter(([, p]) => p["x-origin"] !== "derived")
+                            .filter(([key]) => isEditable(props, key))
+                            .filter(([key]) => block.type !== "image" || (key !== "media_id" && key !== "src"))
                             .map(([key, prop]) => (
                               <FieldInput
                                 key={key}
@@ -564,7 +683,7 @@ export function SpicaBlocksEditor({
                               />
                             ))}
                           <div className="sbe-row">
-                            <label className="sbe-muted">Width:</label>
+                            <label className="sbe-muted">{t("Width:")}</label>
                             <select
                               className="sbe-select"
                               style={{ width: 140 }}
@@ -577,9 +696,9 @@ export function SpicaBlocksEditor({
                                 })
                               }
                             >
-                              <option value="content">Content</option>
-                              <option value="wide">Wide</option>
-                              <option value="full">Full</option>
+                              <option value="content">{t("Content")}</option>
+                              <option value="wide">{t("Wide")}</option>
+                              <option value="full">{t("Full")}</option>
                             </select>
                           </div>
                         </>
@@ -601,7 +720,7 @@ export function SpicaBlocksEditor({
           {!readOnly ? (
             <div className="sbe-picker">
               <div className="sbe-row" style={{ justifyContent: "space-between" }}>
-                <strong>Add block</strong>
+                <strong>{t("Add block")}</strong>
                 <div className="sbe-row">
                   <select
                     className="sbe-select"
@@ -611,7 +730,7 @@ export function SpicaBlocksEditor({
                   >
                     {groups.map((g) => (
                       <option key={g} value={g}>
-                        {labelFor(g)}
+                        {t(labelFor(g))}
                       </option>
                     ))}
                   </select>
@@ -619,7 +738,7 @@ export function SpicaBlocksEditor({
                     className="sbe-input"
                     style={{ width: 180 }}
                     value={search}
-                    placeholder="Search blocks…"
+                    placeholder={t("Search blocks…")}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
@@ -627,7 +746,7 @@ export function SpicaBlocksEditor({
               <div className="sbe-picker-grid">
                 {filteredTypes.map(([name]) => (
                   <button key={name} type="button" className="sbe-btn" onClick={() => addBlock(name)}>
-                    + {labelFor(name)}
+                    + {t(labelFor(name))}
                   </button>
                 ))}
               </div>
@@ -636,5 +755,6 @@ export function SpicaBlocksEditor({
         </>
       )}
     </div>
+    </Texts.Provider>
   );
 }

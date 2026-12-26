@@ -26,6 +26,7 @@ import { SpicaBlocks } from "@spicanet/blocks-react";
 ```
 - The renderer is a plain server component: no hooks, no client JavaScript, no data fetching.
 - Theme it with the `--sb-*` CSS variables. Keep the `sb-*` classes.
+- A player (`embed`) or a map is loaded from its provider only after the visitor presses it. Until then the frame holds a small page of ours with one link, so nothing is sent to the provider and it also works without JavaScript. The label `embedNote` says who the provider is: translate it with the other labels.
 - `@spicanet/blocks-core` gives the registry and types (`SPICA_BLOCK_TYPES`, `SpicaBlockType`, `isSpicaBlockType`) without React.
 
 ## Moving from a vendored kit copy (SB02)
@@ -41,3 +42,12 @@ Migrate one consumer at a time, in this order: SpicaSEO → Bagus Bali → Spica
 ## Never
 - Do not fetch the kit at runtime, or download packages during the application's runtime.
 - Do not copy a new vendored kit into a repository once a certified package release exists.
+
+## The editor in other languages
+
+The block editor is written in English. `editor-texts.json` (in the npm package, the wheel and `dist/browser`) lists every text it can show: buttons, and the names of blocks, groups, fields and choices. Add the list to the project's texts for SpicaTranslate and give the translations to the editor:
+
+- React: `<SpicaBlocksEditor texts={{ "Add block": "Block hinzufügen" }} … />`.
+- Django templates: a JSON script with the id `spica-blocks-texts` on the page (or another id in `data-texts-script`).
+
+A text without a translation stays in English. The content of the blocks is translated separately, as content of the page.

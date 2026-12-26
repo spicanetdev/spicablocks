@@ -104,7 +104,7 @@ class InstalledWheelTests(unittest.TestCase):
         )
         result = json.loads(out)
         self.assertEqual(result["version"], VERSION)
-        self.assertEqual(result["format"], [1, "1.4"])
+        self.assertEqual(result["format"], [1, "1.5"])
         self.assertEqual(result["types"], 68)
         self.assertEqual(result["resource"], "blocks.schema.json")
         self.assertEqual(result["html"] + "\n", (ROOT / "fixtures/v1/all-blocks.html").read_text())
