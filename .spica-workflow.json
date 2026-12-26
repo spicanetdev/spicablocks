@@ -1,0 +1,18 @@
+{
+  "context_standard": {
+    "enabled": true,
+    "ignored_paths": [
+      ".git",
+      "node_modules",
+      ".next",
+      ".venv",
+      "venv",
+      "dist",
+      "build",
+      "coverage",
+      "vendor",
+      "templates",
+      ".pytest_cache"
+    ]
+  }
+}
